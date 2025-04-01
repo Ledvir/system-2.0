@@ -19,6 +19,13 @@ import.meta.glob([
 import { createApp } from 'vue';
 import ExampleComponent from './components/ExampleComponent.vue';
 
-const app = createApp({});
+const app = createApp({
+    data() {
+        return {
+            menu: 0
+        }
+    }
+});
+
 app.component('example-component', ExampleComponent);
 app.mount('#app');
