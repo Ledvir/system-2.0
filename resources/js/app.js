@@ -17,7 +17,7 @@ import.meta.glob([
 
 
 import { createApp } from 'vue';
-import ExampleComponent from './components/ExampleComponent.vue';
+import Category from './components/Category.vue';
 
 const app = createApp({
     data() {
@@ -27,5 +27,5 @@ const app = createApp({
     }
 });
 
-app.component('example-component', ExampleComponent);
+app.component('category', Category);
 app.mount('#app');

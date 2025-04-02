@@ -29,7 +29,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
+                    <tr v-for="catgory in categoryArray" :key="category.id">
                         <td>
                             <!-- Button trigger modal -->
                             <button type="button" class="btn btn-warning" data-coreui-toggle="modal"
@@ -38,53 +38,16 @@
                             <button type="button" class="btn btn-danger" data-coreui-toggle="modal"
                                 data-coreui-target="#deleteModal"><span class="cil-trash"></span></button>
                         </td>
-                        <td>Equipment</td>
-                        <td>Electronic devices</td>
-                        <td><span class="badge text-bg-success">Active</span></td>
-                    </tr>
-                    <tr>
+                        <td v-text="category.name"></td>
+                        <td v-text="category.description"></td>
                         <td>
-                            <button type="button" class="btn btn-warning" data-coreui-toggle="modal"
-                                data-coreui-target="#exampleModal"><span class="cil-pencil"></span></button>
-                            <button type="button" class="btn btn-danger" data-coreui-toggle="modal"
-                                data-coreui-target="#deleteModal"><span class="cil-trash"></span></button>
+                            <div v-if="category.condition">
+                                <span class="badge text-bg-success">Active</span>
+                            </div>
+                            <div v-else>
+                                <span class="badge text-bg-danger">Disabled</span>
+                            </div>
                         </td>
-                        <td>Equipment</td>
-                        <td>Electronic devices</td>
-                        <td><span class="badge text-bg-success">Active</span></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <button type="button" class="btn btn-warning" data-coreui-toggle="modal"
-                                data-coreui-target="#exampleModal"><span class="cil-pencil"></span></button>
-                            <button type="button" class="btn btn-danger" data-coreui-toggle="modal"
-                                data-coreui-target="#deleteModal"><span class="cil-trash"></span></button>
-                        </td>
-                        <td>Equipment</td>
-                        <td>Electronic devices</td>
-                        <td><span class="badge text-bg-secondary">Inactive</span></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <button type="button" class="btn btn-warning" data-coreui-toggle="modal"
-                                data-coreui-target="#exampleModal"><span class="cil-pencil"></span></button>
-                            <button type="button" class="btn btn-danger" data-coreui-toggle="modal"
-                                data-coreui-target="#deleteModal"><span class="cil-trash"></span></button>
-                        </td>
-                        <td>Equipment</td>
-                        <td>Electronic devices</td>
-                        <td><span class="badge text-bg-secondary">Inactive</span></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <button type="button" class="btn btn-warning" data-coreui-toggle="modal"
-                                data-coreui-target="#exampleModal"><span class="cil-pencil"></span></button>
-                            <button type="button" class="btn btn-danger" data-coreui-toggle="modal"
-                                data-coreui-target="#deleteModal"><span class="cil-trash"></span></button>
-                        </td>
-                        <td>Equipment</td>
-                        <td>Electronic devices</td>
-                        <td><span class="badge text-bg-success">Active</span></td>
                     </tr>
                 </tbody>
             </table>
@@ -164,8 +127,33 @@
 
 <script>
 export default {
+    data() {
+        return {
+            name: '',
+            description: '',
+            categoryArray: []
+        }
+    },
+    methods: {
+        listCategory() {
+            let me = this;
+            // Make a request for a user with a given ID
+            axios.get('/category?ID=12345')
+                .then(function (response) {
+                    // handle success
+                    me.categoryArray = response.data;
+                })
+                .catch(function (error) {
+                    // handle error
+                    console.log(error);
+                })
+                .finally(function () {
+                    // always executed
+                });
+        }
+    },
     mounted() {
-        console.log('Component mounted.')
+        this.listCategory();
     }
 }
 </script>
