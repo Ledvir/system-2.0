@@ -3,8 +3,8 @@
         <div class="card-header">
             <i class="cil-justify-center"></i> Categories
             <!-- Button trigger modal -->
-            <button type="button" class="btn btn-primary" data-coreui-toggle="modal"
-                data-coreui-target="#exampleModal"><span class="cil-plus"></span> New</button>
+            <button @click="openModal('category', 'register')" type="button" class="btn btn-primary"><span
+                    class="cil-plus"></span> New</button>
         </div>
         <div class="card-body">
             <div class="row">
@@ -29,14 +29,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="catgory in categoryArray" :key="category.id">
+                    <tr v-for="category in categoryArray" :key="category.id">
                         <td>
                             <!-- Button trigger modal -->
-                            <button type="button" class="btn btn-warning" data-coreui-toggle="modal"
-                                data-coreui-target="#exampleModal"><span class="cil-pencil"></span></button>
+                            <button @click="openModal('category', 'update', category)" type="button"
+                                class="btn btn-warning"><span class="cil-pencil"></span></button>
                             <!-- Button trigger modal -->
-                            <button type="button" class="btn btn-danger" data-coreui-toggle="modal"
-                                data-coreui-target="#deleteModal"><span class="cil-trash"></span></button>
+                            <button type="button" class="btn btn-danger"><span class="cil-trash"></span></button>
                         </td>
                         <td v-text="category.name"></td>
                         <td v-text="category.description"></td>
@@ -74,16 +73,15 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Add category</h5>
-                    <button type="button" class="btn-close" data-coreui-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title" id="exampleModalLabel" v-text="modalTitle"></h5>
+                    <button type="button" class="btn-close" @click="closeModal()" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <form action="" method="post">
                         <div class="row mb-3">
                             <label for="inputName" class="col-sm-2 col-form-label">Name</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputName"
-                                    aria-describedby="passwordHelpInline">
+                                <input type="text" class="form-control" v-model="name">
                                 <span id="passwordHelpInline" class="form-text">
                                     (*) Enter the name of the category
                                 </span>
@@ -92,14 +90,15 @@
                         <div class="row mb-3">
                             <label for="inputDescription" class="col-sm-2 col-form-label">Description</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputDescription">
+                                <input type="text" class="form-control" v-model="description">
                             </div>
                         </div>
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-coreui-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary">Save changes</button>
+                    <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
+                    <button type="button" class="btn btn-primary" v-if="actionType == 1">Save changes</button>
+                    <button type="button" class="btn btn-primary" v-if="actionType == 2">Update</button>
                 </div>
             </div>
         </div>
@@ -131,7 +130,10 @@ export default {
         return {
             name: '',
             description: '',
-            categoryArray: []
+            categoryArray: [],
+            myModal: null,
+            modalTitle: '',
+            actionType: 0
         }
     },
     methods: {
@@ -150,10 +152,42 @@ export default {
                 .finally(function () {
                     // always executed
                 });
+        },
+        registerCategory() {
+
+        },
+        closeModal() {
+            console.log(this.myModal.hide);
+            // this.myModal.hide();
+            this.modalTitle = '';
+            this.name = '';
+            this.description = '';
+        },
+        openModal(model, action, data = []) {
+            switch (model) {
+                case 'category':
+                    switch (action) {
+                        case 'register':
+                            this.myModal.show();
+                            this.modalTitle = 'Register Category';
+                            this.name = '';
+                            this.description = '';
+                            this.actionType = 1;
+                            break;
+
+                        default:
+                            break;
+                    }
+                    break;
+
+                default:
+                    break;
+            }
         }
     },
     mounted() {
         this.listCategory();
+        this.myModal = new coreui.Modal(document.getElementById("exampleModal"));
     }
 }
 </script>
