@@ -59,9 +59,8 @@ class CategoryController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Category $category)
-    {
-        $category = Category::find($category);
- 
+    {        
+        $category = Category::find($request->id);
         $category->name = $request->name;
         $category->description = $request->description;
         $category->condition = 1;

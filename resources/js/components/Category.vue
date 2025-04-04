@@ -81,7 +81,7 @@
                         <div class="row mb-3">
                             <label for="inputName" class="col-sm-2 col-form-label">Name</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" v-model="name">                                
+                                <input type="text" class="form-control" v-model="name">
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -92,7 +92,8 @@
                         </div>
                         <div v-show="categoryError" class="row-mb-3">
                             <div class="text-center">
-                                <div v-for="error in errorDisplayMessageCategory" :key="error" v-text="error" class="text-danger">
+                                <div v-for="error in errorDisplayMessageCategory" :key="error" v-text="error"
+                                    class="text-danger">
 
                                 </div>
                             </div>
@@ -103,7 +104,8 @@
                     <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
                     <button type="button" class="btn btn-primary" v-if="actionType == 1"
                         @click="registerCategory()">Save changes</button>
-                    <button type="button" class="btn btn-primary" v-if="actionType == 2">Update</button>
+                    <button type="button" class="btn btn-primary" v-if="actionType == 2"
+                        @click="updateCategory()">Update</button>
                 </div>
             </div>
         </div>
@@ -177,6 +179,24 @@ export default {
                 console.log(error);
             });
         },
+        updateCategory() {
+            if (this.validateCategory()) {
+                return;
+            }
+
+            let me = this;
+
+            axios.put('/category/update', {
+                'name': this.name,
+                'description': this.description,
+                'id': this.category_id
+            }).then(function (response) {
+                me.closeModal();
+                me.listCategory();
+            }).catch(function (error) {
+                console.log(error);
+            });
+        },
         validateCategory() {
             this.categoryError = 0;
             this.errorDisplayMessageCategory = [];
@@ -196,6 +216,7 @@ export default {
             this.modalTitle = '';
             this.name = '';
             this.description = '';
+            this.categoryError = 0;
         },
         openModal(model, action, data = []) {
             switch (model) {
@@ -209,6 +230,14 @@ export default {
                             this.actionType = 1;
                             break;
 
+                        case 'update':
+                            // console.log(data);
+                            this.myModal.show();
+                            this.modalTitle = 'Update Category';
+                            this.actionType = 2;
+                            this.category_id = data['id'];
+                            this.name = data['name'];
+                            this.description = data['description'];
                         default:
                             break;
                     }
