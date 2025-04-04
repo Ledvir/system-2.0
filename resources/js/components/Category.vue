@@ -97,7 +97,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
-                    <button type="button" class="btn btn-primary" v-if="actionType == 1">Save changes</button>
+                    <button type="button" class="btn btn-primary" v-if="actionType == 1"
+                        @click="registerCategory()">Save changes</button>
                     <button type="button" class="btn btn-primary" v-if="actionType == 2">Update</button>
                 </div>
             </div>
@@ -140,7 +141,7 @@ export default {
         listCategory() {
             let me = this;
             // Make a request for a user with a given ID
-            axios.get('/category?ID=12345')
+            axios.get('/category')
                 .then(function (response) {
                     // handle success
                     me.categoryArray = response.data;
@@ -154,11 +155,20 @@ export default {
                 });
         },
         registerCategory() {
+            let me = this;
 
+            axios.post('/category/store', {
+                'name': this.name,
+                'description': this.description
+            }).then(function (response) {
+                me.closeModal();
+                me.listCategory();
+            }).catch(function (error) {
+                console.log(error);
+            });
         },
         closeModal() {
-            console.log(this.myModal.hide);
-            // this.myModal.hide();
+            this.myModal.hide();
             this.modalTitle = '';
             this.name = '';
             this.description = '';
