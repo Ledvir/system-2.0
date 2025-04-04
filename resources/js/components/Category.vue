@@ -33,9 +33,15 @@
                         <td>
                             <!-- Button trigger modal -->
                             <button @click="openModal('category', 'update', category)" type="button"
-                                class="btn btn-warning"><span class="cil-pencil"></span></button>
-                            <!-- Button trigger modal -->
-                            <button type="button" class="btn btn-danger"><span class="cil-trash"></span></button>
+                                class="btn btn-warning"><span class="cil-pencil"></span></button> &nbsp;
+                            <template v-if="category.condition">
+                                <button type="button" class="btn btn-danger"
+                                    @click="deactivateCategory(category.id)"><span class="cil-trash"></span></button>
+                            </template>
+                            <template v-else>
+                                <button type="button" class="btn btn-info" @click="activateCategory(category.id)"><span
+                                        class="cil-check"></span></button>
+                            </template>
                         </td>
                         <td v-text="category.name"></td>
                         <td v-text="category.description"></td>
@@ -103,28 +109,10 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
                     <button type="button" class="btn btn-primary" v-if="actionType == 1"
-                        @click="registerCategory()">Save changes</button>
+                        @click="registerCategory()">Save
+                        changes</button>
                     <button type="button" class="btn btn-primary" v-if="actionType == 2"
                         @click="updateCategory()">Update</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Delete Modal -->
-    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalLabel">Delete Category</h5>
-                    <button type="button" class="btn-close" data-coreui-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <p>Are you sure you want to delete the category?</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-coreui-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-danger">Delete</button>
                 </div>
             </div>
         </div>
@@ -132,6 +120,8 @@
 </template>
 
 <script>
+import Swal from 'sweetalert2';
+
 export default {
     data() {
         return {
@@ -195,6 +185,98 @@ export default {
                 me.listCategory();
             }).catch(function (error) {
                 console.log(error);
+            });
+        },
+        deactivateCategory(id) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger"
+                },
+                buttonsStyling: false
+            });
+            swalWithBootstrapButtons.fire({
+                title: "Are you sure?",
+                text: "You will be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete it!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    let me = this;
+
+                    axios.put('/category/destroy', {
+                        'id': id
+                    }).then(function (response) {
+                        swalWithBootstrapButtons.fire({
+                            title: "Deleted!",
+                            text: "Your file has been deleted.",
+                            icon: "success"
+                        });
+                        me.listCategory();
+                    }).catch(function (error) {
+                        console.log(error);
+                    });
+
+                } else if (
+                    /* Read more about handling dismissals below */
+                    result.dismiss === Swal.DismissReason.cancel
+                ) {
+                    // swalWithBootstrapButtons.fire({
+                    //     title: "Cancelled",
+                    //     text: "Your imaginary file is safe :)",
+                    //     icon: "error"
+                    // });
+                }
+            });
+        },
+        activateCategory(id) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger"
+                },
+                buttonsStyling: false
+            });
+            swalWithBootstrapButtons.fire({
+                title: "Are you sure?",
+                text: "You will be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, restore it!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    let me = this;
+
+                    axios.put('/category/restore', {
+                        'id': id
+                    }).then(function (response) {
+                        swalWithBootstrapButtons.fire({
+                            title: "Restored!",
+                            text: "Your file has been restored.",
+                            icon: "success"
+                        });
+                        me.listCategory();
+                    }).catch(function (error) {
+                        console.log(error);
+                    });
+
+                } else if (
+                    /* Read more about handling dismissals below */
+                    result.dismiss === Swal.DismissReason.cancel
+                ) {
+                    // swalWithBootstrapButtons.fire({
+                    //     title: "Cancelled",
+                    //     text: "Your imaginary file is safe :)",
+                    //     icon: "error"
+                    // });
+                }
             });
         },
         validateCategory() {

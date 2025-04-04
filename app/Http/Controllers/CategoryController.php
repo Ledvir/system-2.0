@@ -71,18 +71,18 @@ class CategoryController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Category $category)
+    public function destroy(Request $request, Category $category)
     {
-        $category = Category::find($category);
+        $category = Category::find($request->id);
 
         $category->condition = 0;
  
         $category->save();
     }
 
-    public function restore(Category $category)
+    public function restore(Request $request, Category $category)
     {
-        $category = Category::find($category);
+        $category = Category::find($request->id);
 
         $category->condition = 1;
  
