@@ -81,16 +81,20 @@
                         <div class="row mb-3">
                             <label for="inputName" class="col-sm-2 col-form-label">Name</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" v-model="name">
-                                <span id="passwordHelpInline" class="form-text">
-                                    (*) Enter the name of the category
-                                </span>
+                                <input type="text" class="form-control" v-model="name">                                
                             </div>
                         </div>
                         <div class="row mb-3">
                             <label for="inputDescription" class="col-sm-2 col-form-label">Description</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" v-model="description">
+                            </div>
+                        </div>
+                        <div v-show="categoryError" class="row-mb-3">
+                            <div class="text-center">
+                                <div v-for="error in errorDisplayMessageCategory" :key="error" v-text="error" class="text-danger">
+
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -134,7 +138,9 @@ export default {
             categoryArray: [],
             myModal: null,
             modalTitle: '',
-            actionType: 0
+            actionType: 0,
+            categoryError: 0,
+            errorDisplayMessageCategory: []
         }
     },
     methods: {
@@ -155,6 +161,10 @@ export default {
                 });
         },
         registerCategory() {
+            if (this.validateCategory()) {
+                return;
+            }
+
             let me = this;
 
             axios.post('/category/store', {
@@ -166,6 +176,20 @@ export default {
             }).catch(function (error) {
                 console.log(error);
             });
+        },
+        validateCategory() {
+            this.categoryError = 0;
+            this.errorDisplayMessageCategory = [];
+
+            if (!this.name) {
+                this.errorDisplayMessageCategory.push('The category name cannot be empty.');
+            }
+
+            if (this.errorDisplayMessageCategory.length) {
+                this.categoryError = 1;
+            }
+
+            return this.categoryError;
         },
         closeModal() {
             this.myModal.hide();
