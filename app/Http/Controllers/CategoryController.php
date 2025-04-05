@@ -10,8 +10,12 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
         $categories = Category::all();
 
         return $categories;
@@ -30,6 +34,10 @@ class CategoryController extends Controller
      */
     public function store(Request $request)
     {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
         $category = new Category;
 
         $category->name = $request->name;
@@ -59,7 +67,11 @@ class CategoryController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Category $category)
-    {        
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
         $category = Category::find($request->id);
         $category->name = $request->name;
         $category->description = $request->description;
@@ -73,6 +85,10 @@ class CategoryController extends Controller
      */
     public function destroy(Request $request, Category $category)
     {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
         $category = Category::find($request->id);
 
         $category->condition = 0;
@@ -82,6 +98,10 @@ class CategoryController extends Controller
 
     public function restore(Request $request, Category $category)
     {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+        
         $category = Category::find($request->id);
 
         $category->condition = 1;
