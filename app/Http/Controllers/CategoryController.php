@@ -16,9 +16,19 @@ class CategoryController extends Controller
             return redirect('/');
         }
 
-        $categories = Category::all();
-
-        return $categories;
+        $categories = Category::paginate(5);
+        
+        return [
+            'pagination' => [
+                'current_page'  => $categories->currentPage(),
+                'from'          => $categories->firstItem(),
+                'last_page'     => $categories->lastPage(),
+                'per_page'      => $categories->perPage(),                
+                'to'            => $categories->lastItem(),
+                'total'         => $categories->total(),
+            ],
+            'categories' => $categories
+        ];
     }
 
     /**

@@ -58,16 +58,15 @@
             </table>
             <nav aria-label="...">
                 <ul class="pagination">
-                    <li class="page-item disabled">
-                        <a class="page-link">Previous</a>
+                    <li class="page-item" v-if="pagination.current_page > 1">
+                        <a class="page-link" href="#"
+                            @click.prevent="changePage(pagination.current_page - 1)">Previous</a>
                     </li>
-                    <li class="page-item"><a class="page-link" href="#">1</a></li>
-                    <li class="page-item active" aria-current="page">
-                        <a class="page-link" href="#">2</a>
-                    </li>
-                    <li class="page-item"><a class="page-link" href="#">3</a></li>
-                    <li class="page-item">
-                        <a class="page-link" href="#">Next</a>
+                    <li class="page-item" aria-current="page" v-for="page in pagesNumber" :key="page"
+                        :class="[page == isActived ? 'active' : '']"><a class="page-link" href="#"
+                            @click.prevent="changePage(page)" v-text="page"></a></li>
+                    <li class="page-item" v-if="pagination.current_page < pagination.last_page">
+                        <a class="page-link" href="#" @click.prevent="changePage(pagination.current_page + 1)">Next</a>
                     </li>
                 </ul>
             </nav>
@@ -132,17 +131,63 @@ export default {
             modalTitle: '',
             actionType: 0,
             categoryError: 0,
-            errorDisplayMessageCategory: []
+            errorDisplayMessageCategory: [],
+            pagination: {
+                'current_page': 0,
+                'from': 0,
+                'last_page': 0,
+                'per_page': 0,
+                'to': 0,
+                'total': 0,
+            },
+            offset: 3,
+        }
+    },
+    computed: {
+        isActived: function () {
+            return this.pagination.current_page;
+        },
+
+        // Calculate the pagination elements
+        pagesNumber: function () {
+            if (!this.pagination.to) {
+                return [];
+            }
+
+            let from = this.pagination.current_page - this.offset;
+
+            if (from < 1) {
+                from = 1;
+            }
+
+            let to = from + (this.offset * 2);
+
+            if (to >= this.pagination.last_page) {
+                to = this.pagination.last_page;
+            }
+
+            let pagesArray = [];
+
+            while (from <= to) {
+                pagesArray.push(from);
+                from++;
+            }
+
+            return pagesArray;
         }
     },
     methods: {
-        listCategory() {
+        listCategory(page) {
             let me = this;
+            let url = '/category?page=' + page;
+
             // Make a request for a user with a given ID
-            axios.get('/category')
+            axios.get(url)
                 .then(function (response) {
                     // handle success
-                    me.categoryArray = response.data;
+                    response = response.data;
+                    me.categoryArray = response.categories.data;
+                    me.pagination = response.pagination;
                 })
                 .catch(function (error) {
                     // handle error
@@ -151,6 +196,15 @@ export default {
                 .finally(function () {
                     // always executed
                 });
+        },
+        changePage(page) {
+            let me = this;
+
+            // Refresh the current page.
+            me.pagination.current_page = page;
+
+            // Send the request to view the data of that page.
+            me.listCategory(page);
         },
         registerCategory() {
             if (this.validateCategory()) {
