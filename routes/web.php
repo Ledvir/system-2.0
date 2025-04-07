@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ItemController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,3 +13,10 @@ Route::post('/category/store', [CategoryController::class, 'store']);
 Route::put('/category/update', [CategoryController::class, 'update']);
 Route::put('/category/destroy', [CategoryController::class, 'destroy']);
 Route::put('/category/restore', [CategoryController::class, 'restore']);
+
+
+Route::get('/item', [ItemController::class, 'index']);
+Route::post('/item/store', [ItemController::class, 'store']);
+Route::put('/item/update', [ItemController::class, 'update']);
+Route::put('/item/destroy', [ItemController::class, 'destroy']);
+Route::put('/item/restore', [ItemController::class, 'restore']);

@@ -90,6 +90,7 @@ class CategoryController extends Controller
         }
 
         $category = Category::find($request->id);
+        
         $category->name = $request->name;
         $category->description = $request->description;
         $category->condition = 1;
