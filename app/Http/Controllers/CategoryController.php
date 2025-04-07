@@ -16,7 +16,14 @@ class CategoryController extends Controller
             return redirect('/');
         }
 
-        $categories = Category::paginate(5);
+        $search = $request->search;
+        $criteria = $request->criteria;
+
+        if ($search == '') {
+            $categories = Category::orderBy('id', 'desc')->paginate(5);
+        } else {
+            $categories = Category::where($criteria, 'like', '%'. $search . '%')->orderBy('id', 'desc')->paginate(5);
+        }
         
         return [
             'pagination' => [

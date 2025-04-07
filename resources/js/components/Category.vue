@@ -10,12 +10,14 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="input-group mb-3">
-                        <select class="form-select" id="inputGroupSelect01">
+                        <select class="form-select" v-model="criteria">
                             <option value="name">Name</option>
                             <option value="description">Description</option>
                         </select>
-                        <input type="text" name="" id="" class="form-control" placeholder="Text to search">
-                        <button class="btn btn-primary" type="submit"><span class="cil-search"></span> Search</button>
+                        <input type="text" v-model="search" @keyup.enter="listCategory(1, search, criteria)"
+                            class="form-control" placeholder="Text to search">
+                        <button class="btn btn-primary" type="submit" @click="listCategory(1, search, criteria)"><span
+                                class="cil-search"></span> Search</button>
                     </div>
                 </div>
             </div>
@@ -60,13 +62,14 @@
                 <ul class="pagination">
                     <li class="page-item" v-if="pagination.current_page > 1">
                         <a class="page-link" href="#"
-                            @click.prevent="changePage(pagination.current_page - 1)">Previous</a>
+                            @click.prevent="changePage(pagination.current_page - 1, search, criteria)">Previous</a>
                     </li>
                     <li class="page-item" aria-current="page" v-for="page in pagesNumber" :key="page"
                         :class="[page == isActived ? 'active' : '']"><a class="page-link" href="#"
-                            @click.prevent="changePage(page)" v-text="page"></a></li>
+                            @click.prevent="changePage(page, search, criteria)" v-text="page"></a></li>
                     <li class="page-item" v-if="pagination.current_page < pagination.last_page">
-                        <a class="page-link" href="#" @click.prevent="changePage(pagination.current_page + 1)">Next</a>
+                        <a class="page-link" href="#"
+                            @click.prevent="changePage(pagination.current_page + 1, search, criteria)">Next</a>
                     </li>
                 </ul>
             </nav>
@@ -141,6 +144,8 @@ export default {
                 'total': 0,
             },
             offset: 3,
+            criteria: 'name',
+            search: '',
         }
     },
     computed: {
@@ -177,9 +182,9 @@ export default {
         }
     },
     methods: {
-        listCategory(page) {
+        listCategory(page, search, criteria) {
             let me = this;
-            let url = '/category?page=' + page;
+            let url = '/category?page=' + page + '&search=' + search + '&criteria=' + criteria;
 
             // Make a request for a user with a given ID
             axios.get(url)
@@ -197,14 +202,14 @@ export default {
                     // always executed
                 });
         },
-        changePage(page) {
+        changePage(page, search, criteria) {
             let me = this;
 
             // Refresh the current page.
             me.pagination.current_page = page;
 
             // Send the request to view the data of that page.
-            me.listCategory(page);
+            me.listCategory(page, search, criteria);
         },
         registerCategory() {
             if (this.validateCategory()) {
@@ -218,7 +223,7 @@ export default {
                 'description': this.description
             }).then(function (response) {
                 me.closeModal();
-                me.listCategory();
+                me.listCategory(1, '', 'name');
             }).catch(function (error) {
                 console.log(error);
             });
@@ -236,7 +241,7 @@ export default {
                 'id': this.category_id
             }).then(function (response) {
                 me.closeModal();
-                me.listCategory();
+                me.listCategory(1, '', 'name');
             }).catch(function (error) {
                 console.log(error);
             });
@@ -265,12 +270,12 @@ export default {
                     axios.put('/category/destroy', {
                         'id': id
                     }).then(function (response) {
+                        me.listCategory(1, '', 'name');
                         swalWithBootstrapButtons.fire({
                             title: "Deleted!",
                             text: "Your file has been deleted.",
                             icon: "success"
                         });
-                        me.listCategory();
                     }).catch(function (error) {
                         console.log(error);
                     });
@@ -311,12 +316,12 @@ export default {
                     axios.put('/category/restore', {
                         'id': id
                     }).then(function (response) {
+                        me.listCategory(1, '', 'name');
                         swalWithBootstrapButtons.fire({
                             title: "Restored!",
                             text: "Your file has been restored.",
                             icon: "success"
                         });
-                        me.listCategory();
                     }).catch(function (error) {
                         console.log(error);
                     });
@@ -385,7 +390,7 @@ export default {
         }
     },
     mounted() {
-        this.listCategory();
+        this.listCategory(1, this.search, this.criteria);
         this.myModal = new coreui.Modal(document.getElementById("exampleModal"));
     }
 }
