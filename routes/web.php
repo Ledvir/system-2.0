@@ -13,6 +13,7 @@ Route::post('/category/store', [CategoryController::class, 'store']);
 Route::put('/category/update', [CategoryController::class, 'update']);
 Route::put('/category/destroy', [CategoryController::class, 'destroy']);
 Route::put('/category/restore', [CategoryController::class, 'restore']);
+Route::get('/category/selectCategory', [CategoryController::class, 'selectCategory']);
 
 
 Route::get('/item', [ItemController::class, 'index']);

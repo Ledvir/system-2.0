@@ -38,6 +38,18 @@ class CategoryController extends Controller
         ];
     }
 
+    public function selectCategory(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $categories = Category::where('condition', '=', '1')
+            ->select('id', 'name')->orderBy('name', 'asc')->get();
+
+        return ['categories' => $categories];
+    }
+
     /**
      * Show the form for creating a new resource.
      */

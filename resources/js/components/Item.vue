@@ -95,23 +95,49 @@
                 <div class="modal-body">
                     <form action="" method="post">
                         <div class="row mb-3">
-                            <label for="inputName" class="col-sm-2 col-form-label">Name</label>
+                            <label for="inputEmail3" class="col-sm-2 col-form-label">Category</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" v-model="name">
+                                <select class="form-select" aria-label="Default select example" v-model="category_id">
+                                    <option value="0" disabled>Select</option>
+                                    <option v-for="category in categoryArray" :key="category.id" :value="category.id"
+                                        v-text="category.name"></option>
+                                </select>
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <label for="inputDescription" class="col-sm-2 col-form-label">Description</label>
+                            <label for="inputEmail3" class="col-sm-2 col-form-label">Code</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="inputEmail3" v-model="code">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputEmail3" class="col-sm-2 col-form-label">Name</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="inputEmail3" v-model="name">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputEmail3" class="col-sm-2 col-form-label">Sale Price</label>
+                            <div class="col-sm-10">
+                                <input type="number" class="form-control" id="inputEmail3" v-model="sale_price">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputEmail3" class="col-sm-2 col-form-label">Stock</label>
+                            <div class="col-sm-10">
+                                <input type="number" class="form-control" id="inputEmail3" v-model="stock">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="description" class="col-sm-2 col-form-label">Description</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" v-model="description">
                             </div>
                         </div>
-                        <div v-show="categoryError" class="row-mb-3">
+                        <div class="row-mb-3" v-show="itemError">
                             <div class="text-center">
-                                <div v-for="error in errorDisplayMessageCategory" :key="error" v-text="error"
-                                    class="text-danger">
-
-                                </div>
+                                <div v-for="error in errorDisplayMessageItem" :key="error" v-text="error"
+                                    class="text-danger"></div>
                             </div>
                         </div>
                     </form>
@@ -160,6 +186,7 @@ export default {
             offset: 3,
             criteria: 'name',
             search: '',
+            categoryArray: []
         }
     },
     computed: {
@@ -207,6 +234,26 @@ export default {
                     response = response.data;
                     me.itemArray = response.items.data;
                     me.pagination = response.pagination;
+                })
+                .catch(function (error) {
+                    // handle error
+                    console.log(error);
+                })
+                .finally(function () {
+                    // always executed
+                });
+        },
+        selectCategory() {
+            let me = this;
+            let url = '/category/selectCategory';
+
+            // Make a request for a user with a given ID
+            axios.get(url)
+                .then(function (response) {
+                    // handle success
+                    // console.log(response);
+                    response = response.data;
+                    me.categoryArray = response.categories;
                 })
                 .catch(function (error) {
                     // handle error
@@ -375,11 +422,11 @@ export default {
         },
         openModal(model, action, data = []) {
             switch (model) {
-                case 'category':
+                case 'item':
                     switch (action) {
                         case 'register':
                             this.myModal.show();
-                            this.modalTitle = 'Register Category';
+                            this.modalTitle = 'Register Item';
                             this.name = '';
                             this.description = '';
                             this.actionType = 1;
@@ -388,7 +435,7 @@ export default {
                         case 'update':
                             // console.log(data);
                             this.myModal.show();
-                            this.modalTitle = 'Update Category';
+                            this.modalTitle = 'Update Item';
                             this.actionType = 2;
                             this.category_id = data['id'];
                             this.name = data['name'];
@@ -401,6 +448,7 @@ export default {
                 default:
                     break;
             }
+            this.selectCategory();
         }
     },
     mounted() {
