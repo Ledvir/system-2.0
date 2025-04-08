@@ -40,7 +40,7 @@
                             <!-- Button trigger modal -->
                             <button @click="openModal('item', 'update', item)" type="button"
                                 class="btn btn-warning"><span class="cil-pencil"></span></button> &nbsp;
-                            <template v-if="item.condition">
+                            <template v-if="item.status">
                                 <button type="button" class="btn btn-danger" @click="deactivateCategory(item.id)"><span
                                         class="cil-trash"></span></button>
                             </template>
@@ -56,7 +56,7 @@
                         <td v-text="item.stock"></td>
                         <td v-text="item.description"></td>
                         <td>
-                            <div v-if="item.condition">
+                            <div v-if="item.status">
                                 <span class="badge text-bg-success">Active</span>
                             </div>
                             <div v-else>
@@ -144,11 +144,10 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
-                    <button type="button" class="btn btn-primary" v-if="actionType == 1"
-                        @click="registerCategory()">Save
+                    <button type="button" class="btn btn-primary" v-if="actionType == 1" @click="registerItem()">Save
                         changes</button>
                     <button type="button" class="btn btn-primary" v-if="actionType == 2"
-                        @click="updateCategory()">Update</button>
+                        @click="updateItem()">Update</button>
                 </div>
             </div>
         </div>
@@ -272,19 +271,23 @@ export default {
             // Send the request to view the data of that page.
             me.listItem(page, search, criteria);
         },
-        registerCategory() {
-            if (this.validateCategory()) {
+        registerItem() {
+            if (this.validateItem()) {
                 return;
             }
 
             let me = this;
 
-            axios.post('/category/store', {
+            axios.post('/item/store', {
+                'category_id': this.category_id,
+                'code': this.code,
                 'name': this.name,
+                'stock': this.stock,
+                'sale_price': this.sale_price,
                 'description': this.description
             }).then(function (response) {
                 me.closeModal();
-                me.listCategory(1, '', 'name');
+                me.listItem(1, '', 'name');
             }).catch(function (error) {
                 console.log(error);
             });
@@ -399,26 +402,43 @@ export default {
                 }
             });
         },
-        validateCategory() {
-            this.categoryError = 0;
-            this.errorDisplayMessageCategory = [];
+        validateItem() {
+            this.itemError = 0;
+            this.errorDisplayMessageItem = [];
+
+            if (this.category_id == 0) {
+                this.errorDisplayMessageItem.push('Select a category.');
+            }
 
             if (!this.name) {
-                this.errorDisplayMessageCategory.push('The category name cannot be empty.');
+                this.errorDisplayMessageItem.push('The item name cannot be empty.');
             }
 
-            if (this.errorDisplayMessageCategory.length) {
-                this.categoryError = 1;
+            if (!this.stock) {
+                this.errorDisplayMessageItem.push('The item\'s stock must be a number and cannot be empty.');
             }
 
-            return this.categoryError;
+            if (!this.sale_price) {
+                this.errorDisplayMessageItem.push('The item\'s selling price must be a number and cannot be empty.');
+            }
+
+            if (this.errorDisplayMessageItem.length) {
+                this.itemError = 1;
+            }
+
+            return this.itemError;
         },
         closeModal() {
             this.myModal.hide();
             this.modalTitle = '';
+            this.category_id = 0;
+            this.category_name = '';
+            this.code = '';
             this.name = '';
+            this.sale_price = 0;
+            this.stock = 0;
             this.description = '';
-            this.categoryError = 0;
+            this.itemError = 0;
         },
         openModal(model, action, data = []) {
             switch (model) {
@@ -427,7 +447,12 @@ export default {
                         case 'register':
                             this.myModal.show();
                             this.modalTitle = 'Register Item';
+                            this.category_id = 0;
+                            this.category_name = '';
+                            this.code = '';
                             this.name = '';
+                            this.sale_price = 0;
+                            this.stock = 0;
                             this.description = '';
                             this.actionType = 1;
                             break;
@@ -437,8 +462,12 @@ export default {
                             this.myModal.show();
                             this.modalTitle = 'Update Item';
                             this.actionType = 2;
-                            this.category_id = data['id'];
+                            this.item_id = data['id'];
+                            this.category_id = data['category_id'];
+                            this.code = data['code'];
                             this.name = data['name'];
+                            this.stock = data['stock'];
+                            this.sale_price = data['sale_price'];
                             this.description = data['description'];
                         default:
                             break;
