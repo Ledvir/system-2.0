@@ -108,8 +108,7 @@
                             <label for="inputEmail3" class="col-sm-2 col-form-label">Code</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" id="inputEmail3" v-model="code">
-                                <vue3-barcode :value="code" :height="50" :options="{ format: 'EAN-13' }" />Generating
-                                barcode.
+                                <vue3-barcode :value="code" :height="50" :options="{ format: 'EAN-13' }" />
                             </div>
                         </div>
                         <div class="row mb-3">
