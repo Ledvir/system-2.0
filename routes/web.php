@@ -3,6 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\SupplierController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,3 +26,7 @@ Route::put('/item/restore', [ItemController::class, 'restore']);
 Route::get('/customer', [CustomerController::class, 'index']);
 Route::post('/customer/store', [CustomerController::class, 'store']);
 Route::put('/customer/update', [CustomerController::class, 'update']);
+
+Route::get('/supplier', [SupplierController::class, 'index']);
+Route::post('/supplier/store', [SupplierController::class, 'store']);
+Route::put('/supplier/update', [SupplierController::class, 'update']);
