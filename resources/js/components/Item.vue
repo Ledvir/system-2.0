@@ -41,11 +41,11 @@
                             <button @click="openModal('item', 'update', item)" type="button"
                                 class="btn btn-warning"><span class="cil-pencil"></span></button> &nbsp;
                             <template v-if="item.status">
-                                <button type="button" class="btn btn-danger" @click="deactivateCategory(item.id)"><span
+                                <button type="button" class="btn btn-danger" @click="deactivateItem(item.id)"><span
                                         class="cil-trash"></span></button>
                             </template>
                             <template v-else>
-                                <button type="button" class="btn btn-info" @click="activateCategory(item.id)"><span
+                                <button type="button" class="btn btn-info" @click="activateItem(item.id)"><span
                                         class="cil-check"></span></button>
                             </template>
                         </td>
@@ -108,6 +108,8 @@
                             <label for="inputEmail3" class="col-sm-2 col-form-label">Code</label>
                             <div class="col-sm-10">
                                 <input type="text" class="form-control" id="inputEmail3" v-model="code">
+                                <vue3-barcode :value="code" :height="50" :options="{ format: 'EAN-13' }" />Generating
+                                barcode.
                             </div>
                         </div>
                         <div class="row mb-3">
@@ -156,6 +158,7 @@
 
 <script>
 import Swal from 'sweetalert2';
+import Vue3Barcode from 'vue3-barcode'
 
 export default {
     data() {
@@ -187,6 +190,9 @@ export default {
             search: '',
             categoryArray: []
         }
+    },
+    components: {
+        Vue3Barcode,
     },
     computed: {
         isActived: function () {
@@ -284,7 +290,7 @@ export default {
                 'name': this.name,
                 'stock': this.stock,
                 'sale_price': this.sale_price,
-                'description': this.description
+                'description': this.description,
             }).then(function (response) {
                 me.closeModal();
                 me.listItem(1, '', 'name');
@@ -292,25 +298,29 @@ export default {
                 console.log(error);
             });
         },
-        updateCategory() {
-            if (this.validateCategory()) {
+        updateItem() {
+            if (this.validateItem()) {
                 return;
             }
 
             let me = this;
 
-            axios.put('/category/update', {
+            axios.put('/item/update', {
+                'category_id': this.category_id,
+                'code': this.code,
                 'name': this.name,
+                'stock': this.stock,
+                'sale_price': this.sale_price,
                 'description': this.description,
-                'id': this.category_id
+                'id': this.item_id
             }).then(function (response) {
                 me.closeModal();
-                me.listCategory(1, '', 'name');
+                me.listItem(1, '', 'name');
             }).catch(function (error) {
                 console.log(error);
             });
         },
-        deactivateCategory(id) {
+        deactivateItem(id) {
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -319,11 +329,11 @@ export default {
                 buttonsStyling: false
             });
             swalWithBootstrapButtons.fire({
-                title: "Are you sure?",
+                title: "Are you sure you want to deactivate this item?",
                 text: "You will be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonText: "Yes, delete it!",
+                confirmButtonText: "Yes, deactivate it!",
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then((result) => {
@@ -331,13 +341,13 @@ export default {
 
                     let me = this;
 
-                    axios.put('/category/destroy', {
+                    axios.put('/item/destroy', {
                         'id': id
                     }).then(function (response) {
-                        me.listCategory(1, '', 'name');
+                        me.listItem(1, '', 'name');
                         swalWithBootstrapButtons.fire({
-                            title: "Deleted!",
-                            text: "Your file has been deleted.",
+                            title: "Deactivated!",
+                            text: "The item has been successfully deactivated.",
                             icon: "success"
                         });
                     }).catch(function (error) {
@@ -348,15 +358,11 @@ export default {
                     /* Read more about handling dismissals below */
                     result.dismiss === Swal.DismissReason.cancel
                 ) {
-                    // swalWithBootstrapButtons.fire({
-                    //     title: "Cancelled",
-                    //     text: "Your imaginary file is safe :)",
-                    //     icon: "error"
-                    // });
+
                 }
             });
         },
-        activateCategory(id) {
+        activateItem(id) {
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -365,11 +371,11 @@ export default {
                 buttonsStyling: false
             });
             swalWithBootstrapButtons.fire({
-                title: "Are you sure?",
+                title: "Are you sure you want to activate this item?",
                 text: "You will be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonText: "Yes, restore it!",
+                confirmButtonText: "Yes, activate it!",
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then((result) => {
@@ -377,13 +383,13 @@ export default {
 
                     let me = this;
 
-                    axios.put('/category/restore', {
+                    axios.put('/item/restore', {
                         'id': id
                     }).then(function (response) {
-                        me.listCategory(1, '', 'name');
+                        me.listItem(1, '', 'name');
                         swalWithBootstrapButtons.fire({
-                            title: "Restored!",
-                            text: "Your file has been restored.",
+                            title: "Activated!",
+                            text: "The item has been successfully activated.",
                             icon: "success"
                         });
                     }).catch(function (error) {

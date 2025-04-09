@@ -92,7 +92,7 @@ class ItemController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Category $category)
+    public function update(Request $request, Item $item)
     {
         if (!$request->ajax()) {
             return redirect('/');
@@ -114,7 +114,7 @@ class ItemController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, Category $category)
+    public function destroy(Request $request, Item $item)
     {
         if (!$request->ajax()) {
             return redirect('/');
@@ -127,7 +127,7 @@ class ItemController extends Controller
         $item->save();
     }
 
-    public function restore(Request $request, Category $category)
+    public function restore(Request $request, Item $item)
     {
         if (!$request->ajax()) {
             return redirect('/');
