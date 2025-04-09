@@ -1,0 +1,303 @@
+<template>
+    <div class="card">
+        <div class="card-header">
+            <i class="cil-justify-center"></i> Customers
+            <!-- Button trigger modal -->
+            <button @click="openModal('person', 'register')" type="button" class="btn btn-primary"><span
+                    class="cil-plus"></span> New</button>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group mb-3">
+                        <select class="form-select" v-model="criteria">
+                            <option value="name">Name</option>
+                            <option value="document_number">Document</option>
+                            <option value="email">Email</option>
+                            <option value="phone">Phone</option>
+                        </select>
+                        <input type="text" v-model="search" @keyup.enter="listPerson(1, search, criteria)"
+                            class="form-control" placeholder="Text to search">
+                        <button class="btn btn-primary" type="submit" @click="listPerson(1, search, criteria)"><span
+                                class="cil-search"></span> Search</button>
+                    </div>
+                </div>
+            </div>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Options</th>
+                        <th>Name</th>
+                        <th>Document Type</th>
+                        <th>Number</th>
+                        <th>Address</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="person in personArray" :key="person.id">
+                        <td>
+                            <!-- Button trigger modal -->
+                            <button @click="openModal('person', 'update', person)" type="button"
+                                class="btn btn-warning"><span class="cil-pencil"></span></button> &nbsp;
+                        </td>
+                        <td v-text="person.name"></td>
+                        <td v-text="person.document_type"></td>
+                        <td v-text="person.document_number"></td>
+                        <td v-text="person.address"></td>
+                        <td v-text="person.phone"></td>
+                        <td v-text="person.email"></td>
+                    </tr>
+                </tbody>
+            </table>
+            <nav aria-label="...">
+                <ul class="pagination">
+                    <li class="page-item" v-if="pagination.current_page > 1">
+                        <a class="page-link" href="#"
+                            @click.prevent="changePage(pagination.current_page - 1, search, criteria)">Previous</a>
+                    </li>
+                    <li class="page-item" aria-current="page" v-for="page in pagesNumber" :key="page"
+                        :class="[page == isActived ? 'active' : '']"><a class="page-link" href="#"
+                            @click.prevent="changePage(page, search, criteria)" v-text="page"></a></li>
+                    <li class="page-item" v-if="pagination.current_page < pagination.last_page">
+                        <a class="page-link" href="#"
+                            @click.prevent="changePage(pagination.current_page + 1, search, criteria)">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel" v-text="modalTitle"></h5>
+                    <button type="button" class="btn-close" @click="closeModal()" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form action="" method="post">
+                        <div class="row mb-3">
+                            <label for="inputName" class="col-sm-2 col-form-label">Name</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" v-model="name">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputDescription" class="col-sm-2 col-form-label">Description</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" v-model="description">
+                            </div>
+                        </div>
+                        <div v-show="categoryError" class="row-mb-3">
+                            <div class="text-center">
+                                <div v-for="error in errorDisplayMessageCategory" :key="error" v-text="error"
+                                    class="text-danger">
+
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
+                    <button type="button" class="btn btn-primary" v-if="actionType == 1"
+                        @click="registerCategory()">Save
+                        changes</button>
+                    <button type="button" class="btn btn-primary" v-if="actionType == 2"
+                        @click="updateCategory()">Update</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+import Swal from 'sweetalert2';
+
+export default {
+    data() {
+        return {
+            person_id: 0,
+            name: '',
+            document_type: '',
+            document_number: '',
+            address: '',
+            phone: '',
+            email: '',
+            personArray: [],
+            myModal: null,
+            modalTitle: '',
+            actionType: 0,
+            personError: 0,
+            errorDisplayMessagePerson: [],
+            pagination: {
+                'current_page': 0,
+                'from': 0,
+                'last_page': 0,
+                'per_page': 0,
+                'to': 0,
+                'total': 0,
+            },
+            offset: 3,
+            criteria: 'name',
+            search: '',
+        }
+    },
+    computed: {
+        isActived: function () {
+            return this.pagination.current_page;
+        },
+
+        // Calculate the pagination elements
+        pagesNumber: function () {
+            if (!this.pagination.to) {
+                return [];
+            }
+
+            let from = this.pagination.current_page - this.offset;
+
+            if (from < 1) {
+                from = 1;
+            }
+
+            let to = from + (this.offset * 2);
+
+            if (to >= this.pagination.last_page) {
+                to = this.pagination.last_page;
+            }
+
+            let pagesArray = [];
+
+            while (from <= to) {
+                pagesArray.push(from);
+                from++;
+            }
+
+            return pagesArray;
+        }
+    },
+    methods: {
+        listPerson(page, search, criteria) {
+            let me = this;
+            let url = '/customer?page=' + page + '&search=' + search + '&criteria=' + criteria;
+
+            // Make a request for a user with a given ID
+            axios.get(url)
+                .then(function (response) {
+                    // handle success
+                    response = response.data;
+                    me.personArray = response.people.data;
+                    me.pagination = response.pagination;
+                })
+                .catch(function (error) {
+                    // handle error
+                    console.log(error);
+                })
+                .finally(function () {
+                    // always executed
+                });
+        },
+        changePage(page, search, criteria) {
+            let me = this;
+
+            // Refresh the current page.
+            me.pagination.current_page = page;
+
+            // Send the request to view the data of that page.
+            me.listPerson(page, search, criteria);
+        },
+        registerCategory() {
+            if (this.validateCategory()) {
+                return;
+            }
+
+            let me = this;
+
+            axios.post('/category/store', {
+                'name': this.name,
+                'description': this.description
+            }).then(function (response) {
+                me.closeModal();
+                me.listCategory(1, '', 'name');
+            }).catch(function (error) {
+                console.log(error);
+            });
+        },
+        updateCategory() {
+            if (this.validateCategory()) {
+                return;
+            }
+
+            let me = this;
+
+            axios.put('/category/update', {
+                'name': this.name,
+                'description': this.description,
+                'id': this.category_id
+            }).then(function (response) {
+                me.closeModal();
+                me.listCategory(1, '', 'name');
+            }).catch(function (error) {
+                console.log(error);
+            });
+        },        
+        validateCategory() {
+            this.categoryError = 0;
+            this.errorDisplayMessageCategory = [];
+
+            if (!this.name) {
+                this.errorDisplayMessageCategory.push('The category name cannot be empty.');
+            }
+
+            if (this.errorDisplayMessageCategory.length) {
+                this.categoryError = 1;
+            }
+
+            return this.categoryError;
+        },
+        closeModal() {
+            this.myModal.hide();
+            this.modalTitle = '';
+            this.name = '';
+            this.description = '';
+            this.categoryError = 0;
+        },
+        openModal(model, action, data = []) {
+            switch (model) {
+                case 'category':
+                    switch (action) {
+                        case 'register':
+                            this.myModal.show();
+                            this.modalTitle = 'Register Category';
+                            this.name = '';
+                            this.description = '';
+                            this.actionType = 1;
+                            break;
+
+                        case 'update':
+                            // console.log(data);
+                            this.myModal.show();
+                            this.modalTitle = 'Update Category';
+                            this.actionType = 2;
+                            this.category_id = data['id'];
+                            this.name = data['name'];
+                            this.description = data['description'];
+                        default:
+                            break;
+                    }
+                    break;
+
+                default:
+                    break;
+            }
+        }
+    },
+    mounted() {
+        this.listPerson(1, this.search, this.criteria);
+        this.myModal = new coreui.Modal(document.getElementById("exampleModal"));
+    }
+}
+</script>

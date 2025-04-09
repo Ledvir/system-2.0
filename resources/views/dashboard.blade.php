@@ -21,7 +21,7 @@
 </template>
 
 <template v-if="menu == 5">
-    <h1>Menu contents 5</h1>
+    <customer></customer>
 </template>
 
 <template v-if="menu == 6">
