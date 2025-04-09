@@ -86,7 +86,7 @@ class CustomerController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Person $person)
+    public function update(Request $request)
     {
         if (!$request->ajax()) {
             return redirect('/');
@@ -101,7 +101,7 @@ class CustomerController extends Controller
         $person->phone = $request->phone;
         $person->email = $request->email;
         
-        $category->save();
+        $person->save();
     }
 
     /**

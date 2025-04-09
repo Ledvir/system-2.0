@@ -86,14 +86,42 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <label for="inputDescription" class="col-sm-2 col-form-label">Description</label>
+                            <label for="inputDocumentType" class="col-sm-2 col-form-label">Document Type</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" v-model="description">
+                                <select class="form-select" aria-label="Default select example" v-model="document_type">
+                                    <option value="DNI">DNI</option>
+                                    <option value="RUC">RUC</option>
+                                    <option value="PASS">PASS</option>
+                                </select>
                             </div>
                         </div>
-                        <div v-show="categoryError" class="row-mb-3">
+                        <div class="row mb-3">
+                            <label for="inputNumber" class="col-sm-2 col-form-label">Number</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="inputNumber" v-model="document_number">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputAddress" class="col-sm-2 col-form-label">Address</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="inputAddress" v-model="address">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputPhone" class="col-sm-2 col-form-label">Phone</label>
+                            <div class="col-sm-10">
+                                <input type="text" class="form-control" id="inputPhone" v-model="phone">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputEmail" class="col-sm-2 col-form-label">Email</label>
+                            <div class="col-sm-10">
+                                <input type="email" class="form-control" id="inputEmail" v-model="email">
+                            </div>
+                        </div>
+                        <div v-show="personError" class="row-mb-3">
                             <div class="text-center">
-                                <div v-for="error in errorDisplayMessageCategory" :key="error" v-text="error"
+                                <div v-for="error in errorDisplayMessagePerson" :key="error" v-text="error"
                                     class="text-danger">
 
                                 </div>
@@ -103,11 +131,10 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
-                    <button type="button" class="btn btn-primary" v-if="actionType == 1"
-                        @click="registerCategory()">Save
+                    <button type="button" class="btn btn-primary" v-if="actionType == 1" @click="registerPerson()">Save
                         changes</button>
                     <button type="button" class="btn btn-primary" v-if="actionType == 2"
-                        @click="updateCategory()">Update</button>
+                        @click="updatePerson()">Update</button>
                 </div>
             </div>
         </div>
@@ -209,82 +236,104 @@ export default {
             // Send the request to view the data of that page.
             me.listPerson(page, search, criteria);
         },
-        registerCategory() {
-            if (this.validateCategory()) {
+        registerPerson() {
+            if (this.validatePerson()) {
                 return;
             }
 
             let me = this;
 
-            axios.post('/category/store', {
+            axios.post('/customer/store', {
                 'name': this.name,
-                'description': this.description
+                'document_type': this.document_type,
+                'document_number': this.document_number,
+                'address': this.address,
+                'phone': this.phone,
+                'email': this.email,
             }).then(function (response) {
                 me.closeModal();
-                me.listCategory(1, '', 'name');
+                me.listPerson(1, '', 'name');
             }).catch(function (error) {
                 console.log(error);
             });
         },
-        updateCategory() {
-            if (this.validateCategory()) {
+        updatePerson() {
+            if (this.validatePerson()) {
                 return;
             }
 
             let me = this;
 
-            axios.put('/category/update', {
+            axios.put('/customer/update', {
                 'name': this.name,
-                'description': this.description,
-                'id': this.category_id
+                'document_type': this.document_type,
+                'document_number': this.document_number,
+                'address': this.address,
+                'phone': this.phone,
+                'email': this.email,
+                'id': this.person_id
             }).then(function (response) {
                 me.closeModal();
-                me.listCategory(1, '', 'name');
+                me.listPerson(1, '', 'name');
             }).catch(function (error) {
                 console.log(error);
             });
-        },        
-        validateCategory() {
-            this.categoryError = 0;
-            this.errorDisplayMessageCategory = [];
+        },
+        validatePerson() {
+            this.personError = 0;
+            this.errorDisplayMessagePerson = [];
 
             if (!this.name) {
-                this.errorDisplayMessageCategory.push('The category name cannot be empty.');
+                this.errorDisplayMessagePerson.push('The person\'s name cannot be empty.');
             }
 
-            if (this.errorDisplayMessageCategory.length) {
-                this.categoryError = 1;
+            if (this.errorDisplayMessagePerson.length) {
+                this.personError = 1;
             }
 
-            return this.categoryError;
+            return this.personError;
         },
         closeModal() {
             this.myModal.hide();
             this.modalTitle = '';
             this.name = '';
-            this.description = '';
-            this.categoryError = 0;
+            this.document_type = 'DNI';
+            this.document_number = '';
+            this.address = '';
+            this.phone = '';
+            this.email = '';
+            this.personError = 0;
         },
         openModal(model, action, data = []) {
             switch (model) {
-                case 'category':
+                case 'person':
                     switch (action) {
                         case 'register':
                             this.myModal.show();
-                            this.modalTitle = 'Register Category';
+                            this.modalTitle = 'Register Customer';
                             this.name = '';
-                            this.description = '';
+                            this.document_type = 'DNI';
+                            this.document_number = '';
+                            this.address = '';
+                            this.phone = '';
+                            this.email = '';
                             this.actionType = 1;
                             break;
 
                         case 'update':
                             // console.log(data);
                             this.myModal.show();
-                            this.modalTitle = 'Update Category';
+                            this.modalTitle = 'Update Customer';
                             this.actionType = 2;
-                            this.category_id = data['id'];
+                            this.person_id = data['id'];
                             this.name = data['name'];
-                            this.description = data['description'];
+                            this.document_type = data['document_type'];
+                            this.document_number = data['document_number'];
+                            this.address = data['address'];
+                            this.phone = data['phone'];
+                            this.email = data['email'];
+                            break;
+
                         default:
                             break;
                     }
