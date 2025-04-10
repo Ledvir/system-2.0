@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('suppliers', function (Blueprint $table) {
-            $table->foreignId('person_id')->constrained();
+            $table->unsignedBigInteger('id');
+
+            $table->foreign('id')->references('id')->on('people');
+
             $table->string('contact')->nullable();
             $table->string('contact_phone')->nullable();
         });

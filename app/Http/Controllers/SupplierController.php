@@ -22,11 +22,11 @@ class SupplierController extends Controller
         $criteria = $request->criteria;
 
         if ($search == '') {
-            $people = Supplier::join('people', 'suppliers.person_id', '=', 'people.id')
+            $people = Supplier::join('people', 'suppliers.id', '=', 'people.id')
                 ->select('people.*', 'suppliers.contact', 'suppliers.contact_phone')
                 ->orderBy('id', 'desc')->paginate(5);
         } else {
-            $people = Supplier::join('people', 'suppliers.person_id', '=', 'people.id')
+            $people = Supplier::join('people', 'suppliers.id', '=', 'people.id')
             ->select('people.*', 'suppliers.contact', 'suppliers.contact_phone')
             ->where('people.'.$criteria, 'like', '%'. $search . '%')
             ->orderBy('id', 'desc')->paginate(5);
@@ -88,6 +88,7 @@ class SupplierController extends Controller
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
+            throw $th;            
         }
     }
 
@@ -142,6 +143,7 @@ class SupplierController extends Controller
             DB::commit();
         } catch (\Throwable $th) {
             DB::rollBack();
+            throw $th;            
         }
     }
 
