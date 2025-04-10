@@ -29,7 +29,7 @@
 </template>
 
 <template v-if="menu == 7">
-    <h1>Menu contents 7</h1>
+    <rol></rol>
 </template>
 
 <template v-if="menu == 8">

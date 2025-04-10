@@ -127,6 +127,7 @@ import Swal from 'sweetalert2';
 export default {
     data() {
         return {
+            category_id: 0,
             name: '',
             description: '',
             categoryArray: [],
