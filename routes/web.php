@@ -5,6 +5,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,3 +34,9 @@ Route::post('/supplier/store', [SupplierController::class, 'store']);
 Route::put('/supplier/update', [SupplierController::class, 'update']);
 
 Route::get('/rol', [RolController::class, 'index']);
+
+Route::get('/user', [UserController::class, 'index']);
+Route::post('/user/store', [UserController::class, 'store']);
+Route::put('/user/update', [UserController::class, 'update']);
+Route::put('/user/destroy', [UserController::class, 'destroy']);
+Route::put('/user/restore', [UserController::class, 'restore']);
