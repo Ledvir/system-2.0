@@ -132,7 +132,7 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, Category $category)
+    public function destroy(Request $request, User $user)
     {
         if (!$request->ajax()) {
             return redirect('/');
@@ -145,7 +145,7 @@ class UserController extends Controller
         $user->save();
     }
 
-    public function restore(Request $request, Category $category)
+    public function restore(Request $request, User $user)
     {
         if (!$request->ajax()) {
             return redirect('/');

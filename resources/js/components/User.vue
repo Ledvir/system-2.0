@@ -43,6 +43,14 @@
                             <!-- Button trigger modal -->
                             <button @click="openModal('person', 'update', person)" type="button"
                                 class="btn btn-warning"><span class="cil-pencil"></span></button> &nbsp;
+                            <template v-if="person.status">
+                                <button type="button" class="btn btn-danger" @click="deactivateUser(person.id)"><span
+                                        class="cil-trash"></span></button>
+                            </template>
+                            <template v-else>
+                                <button type="button" class="btn btn-info" @click="activateUser(person.id)"><span
+                                        class="cil-check"></span></button>
+                            </template>
                         </td>
                         <td v-text="person.name"></td>
                         <td v-text="person.document_type"></td>
@@ -128,7 +136,8 @@
                             <div class="col-sm-10">
                                 <select class="form-select" aria-label="Default select example" v-model="role_id">
                                     <option selected value="0">Select a role</option>
-                                    <option v-for="role in roleArray" :key="role.id" :value="role.id" v-text="role.name">
+                                    <option v-for="role in roleArray" :key="role.id" :value="role.id"
+                                        v-text="role.name">
                                     </option>
                                 </select>
                             </div>
@@ -419,7 +428,99 @@ export default {
                 default:
                     break;
             }
-        }
+        },
+        deactivateUser(id) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger"
+                },
+                buttonsStyling: false
+            });
+            swalWithBootstrapButtons.fire({
+                title: "Are you sure you want to deactivate this user?",
+                text: "You will be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, deactivate it!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    let me = this;
+
+                    axios.put('/user/destroy', {
+                        'id': id
+                    }).then(function (response) {
+                        me.listPerson(1, '', 'name');
+                        swalWithBootstrapButtons.fire({
+                            title: "Deactivated!",
+                            text: "The user has been deactivated.",
+                            icon: "success"
+                        });
+                    }).catch(function (error) {
+                        console.log(error);
+                    });
+
+                } else if (
+                    /* Read more about handling dismissals below */
+                    result.dismiss === Swal.DismissReason.cancel
+                ) {
+                    // swalWithBootstrapButtons.fire({
+                    //     title: "Cancelled",
+                    //     text: "Your imaginary file is safe :)",
+                    //     icon: "error"
+                    // });
+                }
+            });
+        },
+        activateUser(id) {
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: "btn btn-success",
+                    cancelButton: "btn btn-danger"
+                },
+                buttonsStyling: false
+            });
+            swalWithBootstrapButtons.fire({
+                title: "Are you sure you want to activate this user?",
+                text: "You will be able to revert this!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, activate it!",
+                cancelButtonText: "No, cancel!",
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    let me = this;
+
+                    axios.put('/user/restore', {
+                        'id': id
+                    }).then(function (response) {
+                        me.listPerson(1, '', 'name');
+                        swalWithBootstrapButtons.fire({
+                            title: "Activated!",
+                            text: "The user has been activated.",
+                            icon: "success"
+                        });
+                    }).catch(function (error) {
+                        console.log(error);
+                    });
+
+                } else if (
+                    /* Read more about handling dismissals below */
+                    result.dismiss === Swal.DismissReason.cancel
+                ) {
+                    // swalWithBootstrapButtons.fire({
+                    //     title: "Cancelled",
+                    //     text: "Your imaginary file is safe :)",
+                    //     icon: "error"
+                    // });
+                }
+            });
+        },
     },
     mounted() {
         this.listPerson(1, this.search, this.criteria);
