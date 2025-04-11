@@ -34,6 +34,7 @@ Route::post('/supplier/store', [SupplierController::class, 'store']);
 Route::put('/supplier/update', [SupplierController::class, 'update']);
 
 Route::get('/rol', [RolController::class, 'index']);
+Route::get('/rol/selectRol', [RolController::class, 'selectRol']);
 
 Route::get('/user', [UserController::class, 'index']);
 Route::post('/user/store', [UserController::class, 'store']);

@@ -85,4 +85,13 @@ class RolController extends Controller
     {
         //
     }
+
+    public function selectRol(Request $request)
+    {
+        $roles = Rol::where('status', '=', 1)    
+            ->select('id', 'name')
+            ->orderBy('name', 'asc')->get();
+        
+        return ['roles' => $roles];
+    }
 }

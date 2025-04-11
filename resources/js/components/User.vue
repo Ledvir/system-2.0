@@ -124,15 +124,25 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <label for="inputContact" class="col-sm-2 col-form-label">Contact</label>
+                            <label for="inputUser" class="col-sm-2 col-form-label">Rol (*)</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputContact" v-model="contact">
+                                <select class="form-select" aria-label="Default select example">
+                                    <option selected value="0">Select a role</option>
+                                    <option v-for="rol in rolArray" :key="rol.id" :value="rol.id" v-text="rol.name">
+                                    </option>
+                                </select>
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <label for="inputContactPhone" class="col-sm-2 col-form-label">Contact Phone</label>
+                            <label for="inputUser" class="col-sm-2 col-form-label">User (*)</label>
                             <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputContactPhone" v-model="contact_phone">
+                                <input type="text" class="form-control" id="inputUser" v-model="user">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="inputPassword" class="col-sm-2 col-form-label">Password (*)</label>
+                            <div class="col-sm-10">
+                                <input type="password" class="form-control" id="inputPassword" v-model="password">
                             </div>
                         </div>
                         <div v-show="personError" class="row-mb-3">
@@ -165,7 +175,7 @@ export default {
         return {
             person_id: 0,
             name: '',
-            document_type: '',
+            document_type: 'DNI',
             document_number: '',
             address: '',
             phone: '',
@@ -174,6 +184,7 @@ export default {
             password: '',
             rol_id: 0,
             personArray: [],
+            rolArray: [],
             myModal: null,
             modalTitle: '',
             actionType: 0,
@@ -237,6 +248,25 @@ export default {
                     response = response.data;
                     me.personArray = response.people.data;
                     me.pagination = response.pagination;
+                })
+                .catch(function (error) {
+                    // handle error
+                    console.log(error);
+                })
+                .finally(function () {
+                    // always executed
+                });
+        },
+        selectRol() {
+            let me = this;
+            let url = '/rol/selectRol';
+
+            // Make a request for a user with a given ID
+            axios.get(url)
+                .then(function (response) {
+                    // handle success                
+                    response = response.data;                    
+                    me.rolArray = response.roles;                    
                 })
                 .catch(function (error) {
                     // handle error
@@ -320,30 +350,33 @@ export default {
             this.myModal.hide();
             this.modalTitle = '';
             this.name = '';
-            this.document_type = 'RUC';
+            this.document_type = 'DNI';
             this.document_number = '';
             this.address = '';
             this.phone = '';
             this.email = '';
-            this.contact = '';
-            this.contact_phone = '';
+            this.user = '';
+            this.password = '';
+            this.rol_id = 0;
             this.personError = 0;
         },
         openModal(model, action, data = []) {
+            this.selectRol();
             switch (model) {
                 case 'person':
                     switch (action) {
                         case 'register':
                             this.myModal.show();
-                            this.modalTitle = 'Register Supplier';
+                            this.modalTitle = 'Register User';
                             this.name = '';
-                            this.document_type = 'RUC';
+                            this.document_type = 'DNI';
                             this.document_number = '';
                             this.address = '';
                             this.phone = '';
                             this.email = '';
-                            this.contact = '';
-                            this.contact_phone = '';
+                            this.user = '';
+                            this.password = '';
+                            this.rol_id = 0;
                             this.actionType = 1;
                             break;
 
@@ -359,8 +392,9 @@ export default {
                             this.address = data['address'];
                             this.phone = data['phone'];
                             this.email = data['email'];
-                            this.contact = data['contact'];
-                            this.contact_phone = data['contact_phone'];
+                            this.user = data['user'];
+                            this.password = data['password'];
+                            this.rol_id = data['rol_id'];
                             break;
 
                         default:
