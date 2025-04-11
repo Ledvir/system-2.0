@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Person;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -69,13 +71,15 @@ class UserController extends Controller
             $person->save();
 
 
-            $supplier = new Supplier();
+            $user = new User();
 
-            $supplier->contact = $request->contact;
-            $supplier->contact_phone = $request->contact_phone;
-            $supplier->id = $person->id;
+            $user->user = $request->user;
+            $user->password = bcrypt($request->password);
+            $user->status = 1;            
+            $user->rol_id = $person->rol_id;
+            $user->id = $persona->id;
 
-            $supplier->save();
+            $user->save();
 
             DB::commit();
         } catch (\Throwable $th) {
@@ -97,9 +101,9 @@ class UserController extends Controller
             DB::beginTransaction();
 
             // First search for the supplier to modify.
-            $supplier = Supplier::find($request->id);
+            $user = User::find($request->id);
 
-            $person = Person::find($supplier->id);
+            $person = Person::find($user->id);
 
             $person->name = $request->name;
             $person->document_type = $request->document_type;
@@ -111,8 +115,10 @@ class UserController extends Controller
             $person->save();
 
 
-            $supplier->contact = $request->contact;
-            $supplier->contact_phone = $request->contact_phone;
+            $user->user = $request->user;
+            $user->password = bcrypt($request->password);
+            $user->status = 1;
+            $user->rol_id = $person->rol_id;
 
             $supplier->save();
 
@@ -132,11 +138,11 @@ class UserController extends Controller
             return redirect('/');
         }
 
-        $category = Category::find($request->id);
+        $user = User::find($request->id);
 
-        $category->condition = 0;
+        $user->status = 0;
  
-        $category->save();
+        $user->save();
     }
 
     public function restore(Request $request, Category $category)
@@ -145,10 +151,10 @@ class UserController extends Controller
             return redirect('/');
         }
         
-        $category = Category::find($request->id);
+        $user = User::find($request->id);
 
-        $category->condition = 1;
+        $user->status = 1;
  
-        $category->save();
+        $user->save();
     }
 }

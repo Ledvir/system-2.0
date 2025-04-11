@@ -22,6 +22,7 @@ import Item from './components/Item.vue';
 import Customer from './components/Customer.vue';
 import Supplier from './components/Supplier.vue';
 import Rol from './components/Rol.vue';
+import User from './components/User.vue';
 
 const app = createApp({
     data() {
@@ -36,4 +37,5 @@ app.component('item', Item);
 app.component('customer', Customer);
 app.component('supplier', Supplier);
 app.component('rol', Rol);
+app.component('user', User);
 app.mount('#app');

@@ -33,7 +33,7 @@
 </template>
 
 <template v-if="menu == 8">
-    <h1>Menu contents 8</h1>
+    <user></user>
 </template>
 
 <template v-if="menu == 9">
