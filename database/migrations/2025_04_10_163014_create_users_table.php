@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('password');
             $table->boolean('status')->default(1);
 
-            $table->foreignId('rol_id')->constrained();
+            $table->foreignId('role_id')->constrained();
 
             $table->rememberToken();
             // $table->timestamps();

@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
             $table->string('description')->nullable();
-            $table->boolean('status')->default(1);            
-        });        
+            $table->boolean('status')->default(1);
+        });
     }
 
     /**

@@ -11,9 +11,9 @@
                             <option value="name">Name</option>
                             <option value="description">Description</option>
                         </select>
-                        <input type="text" v-model="search" @keyup.enter="listRol(1, search, criteria)"
+                        <input type="text" v-model="search" @keyup.enter="listRole(1, search, criteria)"
                             class="form-control" placeholder="Text to search">
-                        <button class="btn btn-primary" type="submit" @click="listRol(1, search, criteria)"><span
+                        <button class="btn btn-primary" type="submit" @click="listRole(1, search, criteria)"><span
                                 class="cil-search"></span> Search</button>
                     </div>
                 </div>
@@ -27,11 +27,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="rol in rolArray" :key="rol.id">                        
-                        <td v-text="rol.name"></td>
-                        <td v-text="rol.description"></td>
+                    <tr v-for="role in roleArray" :key="role.id">                        
+                        <td v-text="role.name"></td>
+                        <td v-text="role.description"></td>
                         <td>
-                            <div v-if="rol.status">
+                            <div v-if="role.status">
                                 <span class="badge text-bg-success">Active</span>
                             </div>
                             <div v-else>
@@ -66,10 +66,10 @@ import Swal from 'sweetalert2';
 export default {
     data() {
         return {
-            rol_id: 0,
+            role_id: 0,
             name: '',
             description: '',
-            rolArray: [],
+            roleArray: [],
             myModal: null,
             modalTitle: '',
             actionType: 0,            
@@ -120,16 +120,16 @@ export default {
         }
     },
     methods: {
-        listRol(page, search, criteria) {
+        listRole(page, search, criteria) {
             let me = this;
-            let url = '/rol?page=' + page + '&search=' + search + '&criteria=' + criteria;
+            let url = '/role?page=' + page + '&search=' + search + '&criteria=' + criteria;
 
             // Make a request for a user with a given ID
             axios.get(url)
                 .then(function (response) {
                     // handle success
                     response = response.data;
-                    me.rolArray = response.roles.data;
+                    me.roleArray = response.roles.data;
                     me.pagination = response.pagination;
                 })
                 .catch(function (error) {
@@ -147,11 +147,11 @@ export default {
             me.pagination.current_page = page;
 
             // Send the request to view the data of that page.
-            me.listRol(page, search, criteria);
+            me.listRole(page, search, criteria);
         }        
     },
     mounted() {
-        this.listRol(1, this.search, this.criteria);        
+        this.listRole(1, this.search, this.criteria);        
     }
 }
 </script>

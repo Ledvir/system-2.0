@@ -23,7 +23,7 @@ class User extends Authenticatable
         'user',
         'password',
         'status',
-        'rol_id'
+        'role_id'
     ];
 
     /**
@@ -51,9 +51,9 @@ class User extends Authenticatable
 
     public $timestamps = false;
 
-    public function rol(): BelongsTo
+    public function role(): BelongsTo
     {
-        return $this->belongsTo(Rol::class);
+        return $this->belongsTo(Role::class);
     }
 
     public function person(): BelongsTo

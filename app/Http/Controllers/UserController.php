@@ -23,13 +23,13 @@ class UserController extends Controller
 
         if ($search == '') {
             $people = User::join('people', 'users.id', '=', 'people.id')
-                ->join('roles', 'users.rol_id', '=', 'roles.id')
-                ->select('people.*', 'users.*', 'roles.name as rol')
+                ->join('roles', 'users.role_id', '=', 'roles.id')
+                ->select('people.*', 'users.*', 'roles.name as role')
                 ->orderBy('id', 'desc')->paginate(5);
         } else {
             $people = User::join('people', 'users.id', '=', 'people.id')
-                ->join('roles', 'users.rol_id', '=', 'roles.id')
-                ->select('people.*', 'users.*', 'roles.name as rol')
+                ->join('roles', 'users.role_id', '=', 'roles.id')
+                ->select('people.*', 'users.*', 'roles.name as role')
                 ->where('people.'.$criteria, 'like', '%'. $search . '%')
                 ->orderBy('id', 'desc')->paginate(5);
         }
@@ -75,9 +75,9 @@ class UserController extends Controller
 
             $user->user = $request->user;
             $user->password = bcrypt($request->password);
-            $user->status = 1;            
-            $user->rol_id = $person->rol_id;
-            $user->id = $persona->id;
+            $user->status = 1;
+            $user->role_id = $request->role_id;
+            $user->id = $person->id;
 
             $user->save();
 
@@ -100,7 +100,7 @@ class UserController extends Controller
         try {
             DB::beginTransaction();
 
-            // First search for the supplier to modify.
+            // First search for the user to modify.
             $user = User::find($request->id);
 
             $person = Person::find($user->id);
@@ -118,9 +118,9 @@ class UserController extends Controller
             $user->user = $request->user;
             $user->password = bcrypt($request->password);
             $user->status = 1;
-            $user->rol_id = $person->rol_id;
+            $user->role_id = $request->role_id;
 
-            $supplier->save();
+            $user->save();
 
             DB::commit();
         } catch (\Throwable $th) {

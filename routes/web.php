@@ -3,7 +3,7 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ItemController;
-use App\Http\Controllers\RolController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -33,8 +33,8 @@ Route::get('/supplier', [SupplierController::class, 'index']);
 Route::post('/supplier/store', [SupplierController::class, 'store']);
 Route::put('/supplier/update', [SupplierController::class, 'update']);
 
-Route::get('/rol', [RolController::class, 'index']);
-Route::get('/rol/selectRol', [RolController::class, 'selectRol']);
+Route::get('/role', [RoleController::class, 'index']);
+Route::get('/role/selectRole', [RoleController::class, 'selectRole']);
 
 Route::get('/user', [UserController::class, 'index']);
 Route::post('/user/store', [UserController::class, 'store']);

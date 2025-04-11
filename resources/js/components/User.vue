@@ -34,7 +34,7 @@
                         <th>Phone</th>
                         <th>Email</th>
                         <th>User</th>
-                        <th>Rol</th>
+                        <th>Role</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -51,7 +51,7 @@
                         <td v-text="person.phone"></td>
                         <td v-text="person.email"></td>
                         <td v-text="person.user"></td>
-                        <td v-text="person.rol"></td>
+                        <td v-text="person.role"></td>
                     </tr>
                 </tbody>
             </table>
@@ -124,11 +124,11 @@
                             </div>
                         </div>
                         <div class="row mb-3">
-                            <label for="inputUser" class="col-sm-2 col-form-label">Rol (*)</label>
+                            <label for="inputUser" class="col-sm-2 col-form-label">Role (*)</label>
                             <div class="col-sm-10">
-                                <select class="form-select" aria-label="Default select example">
+                                <select class="form-select" aria-label="Default select example" v-model="role_id">
                                     <option selected value="0">Select a role</option>
-                                    <option v-for="rol in rolArray" :key="rol.id" :value="rol.id" v-text="rol.name">
+                                    <option v-for="role in roleArray" :key="role.id" :value="role.id" v-text="role.name">
                                     </option>
                                 </select>
                             </div>
@@ -182,9 +182,9 @@ export default {
             email: '',
             user: '',
             password: '',
-            rol_id: 0,
+            role_id: 0,
             personArray: [],
-            rolArray: [],
+            roleArray: [],
             myModal: null,
             modalTitle: '',
             actionType: 0,
@@ -257,16 +257,16 @@ export default {
                     // always executed
                 });
         },
-        selectRol() {
+        selectRole() {
             let me = this;
-            let url = '/rol/selectRol';
+            let url = '/role/selectRole';
 
             // Make a request for a user with a given ID
             axios.get(url)
                 .then(function (response) {
-                    // handle success                
-                    response = response.data;                    
-                    me.rolArray = response.roles;                    
+                    // handle success                    
+                    response = response.data;
+                    me.roleArray = response.roles;
                 })
                 .catch(function (error) {
                     // handle error
@@ -292,15 +292,16 @@ export default {
 
             let me = this;
 
-            axios.post('/supplier/store', {
+            axios.post('/user/store', {
                 'name': this.name,
                 'document_type': this.document_type,
                 'document_number': this.document_number,
                 'address': this.address,
                 'phone': this.phone,
                 'email': this.email,
-                'contact': this.contact,
-                'contact_phone': this.contact_phone,
+                'user': this.user,
+                'password': this.password,
+                'role_id': this.role_id,
             }).then(function (response) {
                 me.closeModal();
                 me.listPerson(1, '', 'name');
@@ -315,15 +316,16 @@ export default {
 
             let me = this;
 
-            axios.put('/supplier/update', {
+            axios.put('/user/update', {
                 'name': this.name,
                 'document_type': this.document_type,
                 'document_number': this.document_number,
                 'address': this.address,
                 'phone': this.phone,
                 'email': this.email,
-                'contact': this.contact,
-                'contact_phone': this.contact_phone,
+                'user': this.user,
+                'password': this.password,
+                'role_id': this.role_id,
                 'id': this.person_id
             }).then(function (response) {
                 me.closeModal();
@@ -338,6 +340,18 @@ export default {
 
             if (!this.name) {
                 this.errorDisplayMessagePerson.push('The person\'s name cannot be empty.');
+            }
+
+            if (!this.user) {
+                this.errorDisplayMessagePerson.push('The username cannot be empty.');
+            }
+
+            if (!this.password) {
+                this.errorDisplayMessagePerson.push('The password cannot be empty.');
+            }
+
+            if (this.role_id == 0) {
+                this.errorDisplayMessagePerson.push('You must select a role for the user.');
             }
 
             if (this.errorDisplayMessagePerson.length) {
@@ -357,11 +371,11 @@ export default {
             this.email = '';
             this.user = '';
             this.password = '';
-            this.rol_id = 0;
+            this.role_id = 0;
             this.personError = 0;
         },
         openModal(model, action, data = []) {
-            this.selectRol();
+            this.selectRole();
             switch (model) {
                 case 'person':
                     switch (action) {
@@ -376,14 +390,14 @@ export default {
                             this.email = '';
                             this.user = '';
                             this.password = '';
-                            this.rol_id = 0;
+                            this.role_id = 0;
                             this.actionType = 1;
                             break;
 
                         case 'update':
                             // console.log(data);
                             this.myModal.show();
-                            this.modalTitle = 'Update Supplier';
+                            this.modalTitle = 'Update User';
                             this.actionType = 2;
                             this.person_id = data['id'];
                             this.name = data['name'];
@@ -394,7 +408,7 @@ export default {
                             this.email = data['email'];
                             this.user = data['user'];
                             this.password = data['password'];
-                            this.rol_id = data['rol_id'];
+                            this.role_id = data['role_id'];
                             break;
 
                         default:
