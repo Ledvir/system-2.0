@@ -1,54 +1,17 @@
-@extends('components.layouts.app')
-@section('content')
-<template v-if="menu == 0">
-    <h1>Menu contents 0</h1>
-</template>
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            {{ __('Dashboard') }}
+        </h2>
+    </x-slot>
 
-<template v-if="menu == 1">
-    <category></category>
-</template>
-
-<template v-if="menu == 2">
-    <item></item>
-</template>
-
-<template v-if="menu == 3">
-    <h1>Menu contents 3</h1>
-</template>
-
-<template v-if="menu == 4">
-    <supplier></supplier>
-</template>
-
-<template v-if="menu == 5">
-    <customer></customer>
-</template>
-
-<template v-if="menu == 6">
-    <h1>Menu contents 6</h1>
-</template>
-
-<template v-if="menu == 7">
-    <rol></rol>
-</template>
-
-<template v-if="menu == 8">
-    <user></user>
-</template>
-
-<template v-if="menu == 9">
-    <h1>Menu contents 9</h1>
-</template>
-
-<template v-if="menu == 10">
-    <h1>Menu contents 10</h1>
-</template>
-
-<template v-if="menu == 11">
-    <h1>Menu contents 11</h1>
-</template>
-
-<template v-if="menu == 12">
-    <h1>Menu contents 12</h1>
-</template>
-@endsection
+    <div class="py-12">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 text-gray-900">
+                    {{ __("You're logged in!") }}
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>
