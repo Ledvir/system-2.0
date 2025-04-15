@@ -1,4 +1,4 @@
-@extends('components.layouts.app')
+@extends('layouts.app')
 @section('content')
 <template v-if="menu == 0">
     <h1>Menu contents 0</h1>
