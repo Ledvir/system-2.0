@@ -18,7 +18,16 @@
 
 <body>
     <div id="app">
-        @include('layouts.sidebar')
+        @if (Auth::check())
+            @if (Auth::user()->rol_id == 1)
+                @include('layouts.sidebar-administrator')
+            @elseif (Auth::user()->rol_id == 2)
+                @include('layouts.sidebar-seller')
+            @else
+                @include('layouts.sidebar-warehouseman')
+            @endif
+        @endif
+    
         <div class="wrapper d-flex flex-column min-vh-100">
             @include('layouts.header')
             <div class="body flex-grow-1">

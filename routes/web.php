@@ -23,34 +23,64 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/category', [CategoryController::class, 'index']);
-Route::post('/category/store', [CategoryController::class, 'store']);
-Route::put('/category/update', [CategoryController::class, 'update']);
-Route::put('/category/destroy', [CategoryController::class, 'destroy']);
-Route::put('/category/restore', [CategoryController::class, 'restore']);
-Route::get('/category/selectCategory', [CategoryController::class, 'selectCategory']);
+Route::middleware(['auth'])->group(function () {
+    
+    Route::middleware(['Warehouseman'])->group(function () {
+        Route::get('/category', [CategoryController::class, 'index']);
+        Route::post('/category/store', [CategoryController::class, 'store']);
+        Route::put('/category/update', [CategoryController::class, 'update']);
+        Route::put('/category/destroy', [CategoryController::class, 'destroy']);
+        Route::put('/category/restore', [CategoryController::class, 'restore']);
+        Route::get('/category/selectCategory', [CategoryController::class, 'selectCategory']);
 
-Route::get('/item', [ItemController::class, 'index']);
-Route::post('/item/store', [ItemController::class, 'store']);
-Route::put('/item/update', [ItemController::class, 'update']);
-Route::put('/item/destroy', [ItemController::class, 'destroy']);
-Route::put('/item/restore', [ItemController::class, 'restore']);
+        Route::get('/item', [ItemController::class, 'index']);
+        Route::post('/item/store', [ItemController::class, 'store']);
+        Route::put('/item/update', [ItemController::class, 'update']);
+        Route::put('/item/destroy', [ItemController::class, 'destroy']);
+        Route::put('/item/restore', [ItemController::class, 'restore']);
 
-Route::get('/customer', [CustomerController::class, 'index']);
-Route::post('/customer/store', [CustomerController::class, 'store']);
-Route::put('/customer/update', [CustomerController::class, 'update']);
+        Route::get('/supplier', [SupplierController::class, 'index']);
+        Route::post('/supplier/store', [SupplierController::class, 'store']);
+        Route::put('/supplier/update', [SupplierController::class, 'update']);
+    });
+    
+    Route::middleware(['Seller'])->group(function () {
+        Route::get('/customer', [CustomerController::class, 'index']);
+        Route::post('/customer/store', [CustomerController::class, 'store']);
+        Route::put('/customer/update', [CustomerController::class, 'update']);
+    });
+    
+    Route::middleware(['Administrator'])->group(function () {
+        Route::get('/category', [CategoryController::class, 'index']);
+        Route::post('/category/store', [CategoryController::class, 'store']);
+        Route::put('/category/update', [CategoryController::class, 'update']);
+        Route::put('/category/destroy', [CategoryController::class, 'destroy']);
+        Route::put('/category/restore', [CategoryController::class, 'restore']);
+        Route::get('/category/selectCategory', [CategoryController::class, 'selectCategory']);
 
-Route::get('/supplier', [SupplierController::class, 'index']);
-Route::post('/supplier/store', [SupplierController::class, 'store']);
-Route::put('/supplier/update', [SupplierController::class, 'update']);
+        Route::get('/item', [ItemController::class, 'index']);
+        Route::post('/item/store', [ItemController::class, 'store']);
+        Route::put('/item/update', [ItemController::class, 'update']);
+        Route::put('/item/destroy', [ItemController::class, 'destroy']);
+        Route::put('/item/restore', [ItemController::class, 'restore']);
 
-Route::get('/role', [RoleController::class, 'index']);
-Route::get('/role/selectRole', [RoleController::class, 'selectRole']);
+        Route::get('/supplier', [SupplierController::class, 'index']);
+        Route::post('/supplier/store', [SupplierController::class, 'store']);
+        Route::put('/supplier/update', [SupplierController::class, 'update']);
 
-Route::get('/user', [UserController::class, 'index']);
-Route::post('/user/store', [UserController::class, 'store']);
-Route::put('/user/update', [UserController::class, 'update']);
-Route::put('/user/destroy', [UserController::class, 'destroy']);
-Route::put('/user/restore', [UserController::class, 'restore']);
+        Route::get('/customer', [CustomerController::class, 'index']);
+        Route::post('/customer/store', [CustomerController::class, 'store']);
+        Route::put('/customer/update', [CustomerController::class, 'update']);
+
+        Route::get('/role', [RoleController::class, 'index']);
+        Route::get('/role/selectRole', [RoleController::class, 'selectRole']);
+        
+        Route::get('/user', [UserController::class, 'index']);
+        Route::post('/user/store', [UserController::class, 'store']);
+        Route::put('/user/update', [UserController::class, 'update']);
+        Route::put('/user/destroy', [UserController::class, 'destroy']);
+        Route::put('/user/restore', [UserController::class, 'restore']);
+    });
+});
 
 require __DIR__.'/auth.php';
