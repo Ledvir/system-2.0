@@ -112,23 +112,23 @@
                     <div class="dropdown-divider"></div><a class="dropdown-item" href="#">
                         <svg class="icon me-2">
                             <use xlink:href="node_modules/@coreui/icons/sprites/free.svg#cil-lock-locked"></use>
-                        </svg> Lock Account</a><a class="dropdown-item" href="#">
-                        <svg class="icon me-2">
-                            <use xlink:href="node_modules/@coreui/icons/sprites/free.svg#cil-account-logout">
-                            </use>
-                        </svg> Logout</a>
+                        </svg> Lock Account</a>
+                        <!-- Authentication -->
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            
+                            <a class="dropdown-item" href="{{ route('logout') }}"
+                                    onclick="event.preventDefault();
+                                                this.closest('form').submit();">
+                            <svg class="icon me-2">
+                                <use xlink:href="node_modules/@coreui/icons/sprites/free.svg#cil-account-logout"></use>
+                            </svg> Logout</a>
+                        </form>
                 </div>
             </li>
         </ul>
     </div>
     <div class="container-fluid px-4">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb my-0">
-                <li class="breadcrumb-item"><a href="/">Home</a>
-                </li>
-                <li class="breadcrumb-item active"><span>Dashboard</span>
-                </li>
-            </ol>
-        </nav>
+        @include('layouts.navigation')        
     </div>
 </header>

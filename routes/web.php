@@ -7,6 +7,9 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
+use App\Http\Middleware\Administrator;
+use App\Http\Middleware\Seller;
+use App\Http\Middleware\Warehouseman;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -14,7 +17,7 @@ Route::get('/', function () {
 });
 
 Route::get('/dashboard', function () {
-    return view('dashboard');
+    return view('content.content');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -25,7 +28,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth'])->group(function () {
     
-    Route::middleware(['Warehouseman'])->group(function () {
+    Route::middleware([Warehouseman::class])->group(function () {
         Route::get('/category', [CategoryController::class, 'index']);
         Route::post('/category/store', [CategoryController::class, 'store']);
         Route::put('/category/update', [CategoryController::class, 'update']);
@@ -44,13 +47,13 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/supplier/update', [SupplierController::class, 'update']);
     });
     
-    Route::middleware(['Seller'])->group(function () {
+    Route::middleware([Seller::class])->group(function () {
         Route::get('/customer', [CustomerController::class, 'index']);
         Route::post('/customer/store', [CustomerController::class, 'store']);
         Route::put('/customer/update', [CustomerController::class, 'update']);
     });
     
-    Route::middleware(['Administrator'])->group(function () {
+    Route::middleware([Administrator::class])->group(function () {
         Route::get('/category', [CategoryController::class, 'index']);
         Route::post('/category/store', [CategoryController::class, 'store']);
         Route::put('/category/update', [CategoryController::class, 'update']);

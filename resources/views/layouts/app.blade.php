@@ -17,11 +17,11 @@
 </head>
 
 <body>
-    <div id="app">
+    <div id="app">        
         @if (Auth::check())
-            @if (Auth::user()->rol_id == 1)
+            @if (Auth::user()->role_id == 1)
                 @include('layouts.sidebar-administrator')
-            @elseif (Auth::user()->rol_id == 2)
+            @elseif (Auth::user()->role_id == 2)
                 @include('layouts.sidebar-seller')
             @else
                 @include('layouts.sidebar-warehouseman')
@@ -32,7 +32,7 @@
             @include('layouts.header')
             <div class="body flex-grow-1">
                 <div class="container-lg px-4">
-                    @yield('content')
+                    {{ $slot }}
                 </div>
             </div>
             <footer class="footer px-4">
