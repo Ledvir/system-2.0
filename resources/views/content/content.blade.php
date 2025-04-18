@@ -11,7 +11,7 @@
             <item></item>
         </template>
         <template v-if="menu == 3">
-            <h1>Purchases</h1>
+            <purchase></purchase>
         </template>
         <template v-if="menu == 4">
             <supplier></supplier>
@@ -64,7 +64,7 @@
             <item></item>
         </template>
         <template v-if="menu == 3">
-            <h1>Purchases</h1>
+            <purchase></purchase>
         </template>
         <template v-if="menu == 4">
             <supplier></supplier>

@@ -29,6 +29,7 @@ import Customer from './components/Customer.vue';
 import Supplier from './components/Supplier.vue';
 import Rol from './components/Rol.vue';
 import User from './components/User.vue';
+import Purchase from './components/Purchase.vue';
 
 const app = createApp({
     data() {
@@ -44,4 +45,5 @@ app.component('customer', Customer);
 app.component('supplier', Supplier);
 app.component('rol', Rol);
 app.component('user', User);
+app.component('purchase', Purchase);
 app.mount('#app');
