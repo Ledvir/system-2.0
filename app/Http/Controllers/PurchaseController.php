@@ -3,16 +3,49 @@
 namespace App\Http\Controllers;
 
 use App\Models\Purchase;
+use App\Models\PurchaseDetail;
+// use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PurchaseController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $search = $request->search;
+        $criteria = $request->criteria;
+
+        if ($search == '') {
+            $purchases = Purchase::join('people', 'purchases.supplier_id', '=', 'people.id')
+                ->join('users', 'purchases.user_id', '=', 'users.id')
+                ->select('purchases.*', 'people.name', 'users.user')
+                ->orderBy('purchases.id', 'desc')->paginate(5);
+        } else {
+            $purchases = Purchase::join('people', 'purchases.supplier_id', '=', 'people.id')
+                ->join('users', 'purchases.user_id', '=', 'users.id')
+                ->select('purchases.*', 'people.name', 'users.user')
+                ->where('purchases.'.$criteria, 'like', '%'. $search . '%')
+                ->orderBy('id', 'desc')->paginate(5);
+        }
+        
+        return [
+            'pagination' => [
+                'current_page'  => $purchases->currentPage(),
+                'from'          => $purchases->firstItem(),
+                'last_page'     => $purchases->lastPage(),
+                'per_page'      => $purchases->perPage(),                
+                'to'            => $purchases->lastItem(),
+                'total'         => $purchases->total(),
+            ],
+            'purchases' => $purchases
+        ];
     }
 
     /**
@@ -28,7 +61,49 @@ class PurchaseController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        try {
+            DB::beginTransaction();
+
+            $mytime = Carbon::now('America/Lima');
+
+            $purchase = new Purchase;
+
+            $purchase->supplier_id = $request->supplier_id;
+            $purchase->user_id = \Auth::user()->id;
+            $purchase->receipt_type = $request->receipt_type;
+            $purchase->receipt_series = $request->receipt_series;
+            $purchase->receipt_number = $request->receipt_number;
+            $purchase->datetime = $mytime->toDateString();
+            $purchase->tax = $request->tax;
+            $purchase->total = $request->total;
+            $purchase->status = 'Registered';
+
+            $purchase->save();
+
+            
+            $details = $request->data; // Array of details.
+
+            foreach ($details as $key => $value) {
+
+                $detail = new PurchaseDetail();
+
+                $detail->purchase_id = $purchase->id;
+                $detail->item_id = $value['item_id'];
+                $detail->quantity = $value['quantity'];
+                $detail->price = $value['price'];
+
+                $detail->save();
+            }
+
+            DB::commit();
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            throw $th;            
+        }
     }
 
     /**
@@ -58,8 +133,16 @@ class PurchaseController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Purchase $purchase)
+    public function destroy(Purchase $purchase, Request $request)
     {
-        //
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $purchase = Purchase::find($request->id);
+
+        $purchase->status = 'Canceled';
+ 
+        $purchase->save();
     }
 }

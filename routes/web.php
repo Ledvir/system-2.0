@@ -4,6 +4,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
@@ -45,6 +46,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/supplier', [SupplierController::class, 'index']);
         Route::post('/supplier/store', [SupplierController::class, 'store']);
         Route::put('/supplier/update', [SupplierController::class, 'update']);
+
+        Route::get('/purchase', [PurchaseController::class, 'index']);
+        Route::post('/purchase/store', [PurchaseController::class, 'store']);
+        Route::put('/purchase/destroy', [PurchaseController::class, 'destroy']);
     });
     
     Route::middleware([Seller::class])->group(function () {
@@ -70,6 +75,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/supplier', [SupplierController::class, 'index']);
         Route::post('/supplier/store', [SupplierController::class, 'store']);
         Route::put('/supplier/update', [SupplierController::class, 'update']);
+
+        Route::get('/purchase', [PurchaseController::class, 'index']);
+        Route::post('/purchase/store', [PurchaseController::class, 'store']);
+        Route::put('/purchase/destroy', [PurchaseController::class, 'destroy']);
 
         Route::get('/customer', [CustomerController::class, 'index']);
         Route::post('/customer/store', [CustomerController::class, 'store']);
