@@ -3,81 +3,215 @@
         <div class="card-header">
             <i class="cil-justify-center"></i> Purchases
             <!-- Button trigger modal -->
-            <button @click="openModal('purchase', 'register')" type="button" class="btn btn-primary"><span
-                    class="cil-plus"></span> New</button>
+            <button type="button" class="btn btn-primary" @click="showDetail()"><span class="cil-plus"></span>
+                New</button>
         </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="input-group mb-3">
-                        <select class="form-select" v-model="criteria">
-                            <option value="receipt_type">Receipt Type</option>
-                            <option value="receipt_number">Receipt Number</option>
-                            <option value="datetime">Datetime</option>
-                        </select>
-                        <input type="text" v-model="search" @keyup.enter="listPurchase(1, search, criteria)"
-                            class="form-control" placeholder="Text to search">
-                        <button class="btn btn-primary" type="submit" @click="listPurchase(1, search, criteria)"><span
-                                class="cil-search"></span> Search</button>
+        <!-- Listing -->
+        <template v-if="listing">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="input-group mb-3">
+                            <select class="form-select" v-model="criteria">
+                                <option value="receipt_type">Receipt Type</option>
+                                <option value="receipt_number">Receipt Number</option>
+                                <option value="datetime">Datetime</option>
+                            </select>
+                            <input type="text" v-model="search" @keyup.enter="listPurchase(1, search, criteria)"
+                                class="form-control" placeholder="Text to search">
+                            <button class="btn btn-primary" type="submit"
+                                @click="listPurchase(1, search, criteria)"><span class="cil-search"></span>
+                                Search</button>
+                        </div>
                     </div>
                 </div>
+                <div>
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Options</th>
+                                <th>User</th>
+                                <th>Supplier</th>
+                                <th>Receipt type</th>
+                                <th>Receipt Series</th>
+                                <th>Receipt Number</th>
+                                <th>Datetime</th>
+                                <th>Total</th>
+                                <th>Tax</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="purchase in purchaseArray" :key="purchase.id">
+                                <td>
+                                    <!-- Button trigger modal -->
+                                    <button @click="openModal('purchase', 'update', purchase)" type="button"
+                                        class="btn btn-success"><span class="cil-eye"></span></button> &nbsp;
+                                    <template v-if="purchase.status == 'Registered'">
+                                        <button type="button" class="btn btn-danger"
+                                            @click="deactivatePurchase(purchase.id)"><span
+                                                class="cil-trash"></span></button>
+                                    </template>
+                                </td>
+                                <td v-text="purchase.user"></td>
+                                <td v-text="purchase.name"></td>
+                                <td v-text="purchase.receipt_type"></td>
+                                <td v-text="purchase.receipt_series"></td>
+                                <td v-text="purchase.receipt_number"></td>
+                                <td v-text="purchase.datetime"></td>
+                                <td v-text="purchase.total"></td>
+                                <td v-text="purchase.tax"></td>
+                                <td v-text="purchase.status"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <nav aria-label="...">
+                    <ul class="pagination">
+                        <li class="page-item" v-if="pagination.current_page > 1">
+                            <a class="page-link" href="#"
+                                @click.prevent="changePage(pagination.current_page - 1, search, criteria)">Previous</a>
+                        </li>
+                        <li class="page-item" aria-current="page" v-for="page in pagesNumber" :key="page"
+                            :class="[page == isActived ? 'active' : '']"><a class="page-link" href="#"
+                                @click.prevent="changePage(page, search, criteria)" v-text="page"></a></li>
+                        <li class="page-item" v-if="pagination.current_page < pagination.last_page">
+                            <a class="page-link" href="#"
+                                @click.prevent="changePage(pagination.current_page + 1, search, criteria)">Next</a>
+                        </li>
+                    </ul>
+                </nav>
             </div>
-            <div>
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>Options</th>
-                            <th>User</th>
-                            <th>Supplier</th>
-                            <th>Receipt type</th>
-                            <th>Receipt Series</th>
-                            <th>Receipt Number</th>
-                            <th>Datetime</th>
-                            <th>Total</th>
-                            <th>Tax</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr v-for="purchase in purchaseArray" :key="purchase.id">
-                            <td>
-                                <!-- Button trigger modal -->
-                                <button @click="openModal('purchase', 'update', purchase)" type="button"
-                                    class="btn btn-success"><span class="cil-eye"></span></button> &nbsp;
-                                <template v-if="purchase.status == 'Registered'">
-                                    <button type="button" class="btn btn-danger"
-                                        @click="deactivatePurchase(purchase.id)"><span class="cil-trash"></span></button>
-                                </template>                                
-                            </td>
-                            <td v-text="purchase.user"></td>
-                            <td v-text="purchase.name"></td>
-                            <td v-text="purchase.receipt_type"></td>
-                            <td v-text="purchase.receipt_series"></td>
-                            <td v-text="purchase.receipt_number"></td>
-                            <td v-text="purchase.datetime"></td>
-                            <td v-text="purchase.total"></td>
-                            <td v-text="purchase.tax"></td>
-                            <td v-text="purchase.status"></td>
-                        </tr>
-                    </tbody>
-                </table>
+        </template>
+        <!-- End listing -->
+        <!-- Detail -->
+        <template v-else>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-9">
+                        <label for="supplier" class="form-label">Supplier(*)</label>
+                        <select id="supplier" class="form-select">
+                            <option selected>Choose...</option>
+                            <option>...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="tax" class="form-label">Tax(*)</label>
+                        <input type="text" class="form-control" id="tax" v-model="tax">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="receipt_type" class="form-label">Receipt Type(*)</label>
+                        <select id="receipt_type" class="form-select" v-model="receipt_type">
+                            <option selected value="0">Choose...</option>
+                            <option value="TICKET">Ticket</option>
+                            <option value="BILL">Bill</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="receipt_series" class="form-label">Receipt Series</label>
+                        <input type="text" class="form-control" id="receipt_series" placeholder="000x"
+                            v-model="receipt_series">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="receipt_number" class="form-label">Receipt Number(*)</label>
+                        <input type="text" class="form-control" id="receipt_number" placeholder="000xx"
+                            v-model="receipt_number">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="price" class="form-label">Item</label>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" placeholder="Enter item" aria-label="Item"
+                                aria-describedby="button-addon2" v-model="item_id">
+                            <button class="btn btn-primary" type="button" id="button-addon2">...</button>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="price" class="form-label">Price</label>
+                        <input type="number" class="form-control" id="price" step="any" value="0" v-model="price">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="quantity" class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="quantity" value="0" v-model="quantity">
+                    </div>
+                    <div class="col-md-2 mt-4">
+                        <button type="button" class="btn btn-success form-control"><span class="cil-plus"></span>
+                        </button>
+                    </div>
+                </div>
+                <div class="row border">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Options</th>
+                                    <th>Item</th>
+                                    <th>price</th>
+                                    <th>Quantity</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <th>
+                                        <button type="button" class="btn btn-danger"><span
+                                                class="cil-contrast"></span></button>
+                                    </th>
+                                    <th>
+                                        Item n
+                                    </th>
+                                    <th>
+                                        <input type="number" name="" id="" value="3" class="form-control">
+                                    </th>
+                                    <th>
+                                        <input type="number" name="" id="" value="2" class="form-control">
+                                    </th>
+                                    <th>
+                                        $ 6.00
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th>
+                                        <button type="button" class="btn btn-danger"><span
+                                                class="cil-contrast"></span></button>
+                                    </th>
+                                    <th>
+                                        Item n
+                                    </th>
+                                    <th>
+                                        <input type="number" name="" id="" value="3" class="form-control">
+                                    </th>
+                                    <th>
+                                        <input type="number" name="" id="" value="2" class="form-control">
+                                    </th>
+                                    <th>
+                                        $ 6.00
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" align="right"><strong>Subtotal</strong></td>
+                                    <td>$ 5</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" align="right"><strong>Total tax:</strong></td>
+                                    <td>$ 1</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="4" align="right"><strong>Net total:</strong></td>
+                                    <td>$ 6</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="d-grid gap-2 d-md-block">
+                    <button class="btn btn-secondary me-md-2" type="button" @click="hideDetail()">Close</button>
+                    <button class="btn btn-primary" type="button" @click="registerPurchase()">Register Purchase</button>
+                </div>
             </div>
-            <nav aria-label="...">
-                <ul class="pagination">
-                    <li class="page-item" v-if="pagination.current_page > 1">
-                        <a class="page-link" href="#"
-                            @click.prevent="changePage(pagination.current_page - 1, search, criteria)">Previous</a>
-                    </li>
-                    <li class="page-item" aria-current="page" v-for="page in pagesNumber" :key="page"
-                        :class="[page == isActived ? 'active' : '']"><a class="page-link" href="#"
-                            @click.prevent="changePage(page, search, criteria)" v-text="page"></a></li>
-                    <li class="page-item" v-if="pagination.current_page < pagination.last_page">
-                        <a class="page-link" href="#"
-                            @click.prevent="changePage(pagination.current_page + 1, search, criteria)">Next</a>
-                    </li>
-                </ul>
-            </nav>
-        </div>
+        </template>
+        <!-- End detail -->
     </div>
 
     <!-- Add/Edit Modal -->
@@ -89,79 +223,7 @@
                     <button type="button" class="btn-close" @click="closeModal()" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form action="" method="post">
-                        <div class="row mb-3">
-                            <label for="inputName" class="col-sm-2 col-form-label">Name</label>
-                            <div class="col-sm-10">
-                                <input type="text" class="form-control" v-model="name">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputDocumentType" class="col-sm-2 col-form-label">Document Type</label>
-                            <div class="col-sm-10">
-                                <select class="form-select" aria-label="Default select example" v-model="document_type">
-                                    <option value="DNI">DNI</option>
-                                    <option value="RUC">RUC</option>
-                                    <option value="PASS">PASS</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputNumber" class="col-sm-2 col-form-label">Number</label>
-                            <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputNumber" v-model="document_number">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputAddress" class="col-sm-2 col-form-label">Address</label>
-                            <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputAddress" v-model="address">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputPhone" class="col-sm-2 col-form-label">Phone</label>
-                            <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputPhone" v-model="phone">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputEmail" class="col-sm-2 col-form-label">Email</label>
-                            <div class="col-sm-10">
-                                <input type="email" class="form-control" id="inputEmail" v-model="email">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputUser" class="col-sm-2 col-form-label">Role (*)</label>
-                            <div class="col-sm-10">
-                                <select class="form-select" aria-label="Default select example" v-model="role_id">
-                                    <option selected value="0">Select a role</option>
-                                    <option v-for="role in roleArray" :key="role.id" :value="role.id"
-                                        v-text="role.name">
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputUser" class="col-sm-2 col-form-label">User (*)</label>
-                            <div class="col-sm-10">
-                                <input type="text" class="form-control" id="inputUser" v-model="user">
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="inputPassword" class="col-sm-2 col-form-label">Password (*)</label>
-                            <div class="col-sm-10">
-                                <input type="password" class="form-control" id="inputPassword" v-model="password">
-                            </div>
-                        </div>
-                        <div v-show="personError" class="row-mb-3">
-                            <div class="text-center">
-                                <div v-for="error in errorDisplayMessagePerson" :key="error" v-text="error"
-                                    class="text-danger">
 
-                                </div>
-                            </div>
-                        </div>
-                    </form>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
@@ -184,14 +246,14 @@ export default {
             purchase_id: 0,
             supplier_id: 0,
             name: '',
-            receipt_type: 'Ticket',
+            receipt_type: 'TICKET',
             receipt_series: '',
             receipt_number: '',
             tax: 0.18,
             total: 0.0,
             purchaseArray: [],
             detailArray: [],
-
+            listing: 1,
             myModal: null,
             modalTitle: '',
             actionType: 0,
@@ -366,6 +428,12 @@ export default {
             }
 
             return this.personError;
+        },
+        showDetail() {
+            this.listing = 0;
+        },
+        hideDetail() {
+            this.listing = 1;
         },
         closeModal() {
             this.myModal.hide();
