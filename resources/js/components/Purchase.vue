@@ -121,8 +121,9 @@
                         <label for="price" class="form-label">Item</label>
                         <div class="input-group mb-3">
                             <input type="text" class="form-control" placeholder="Enter item" aria-label="Item"
-                                aria-describedby="button-addon2" v-model="item_id">
+                                aria-describedby="button-addon2" v-model="code" @keyup.enter="searchItem()">
                             <button class="btn btn-primary" type="button" id="button-addon2">...</button>
+                            <input type="text" name="" id="" readonly class="form-control" v-model="item">
                         </div>
                     </div>
                     <div class="col-md-2">
@@ -236,6 +237,7 @@
 </template>
 
 <script>
+import axios, { Axios } from 'axios';
 import Swal from 'sweetalert2';
 
 export default {
@@ -269,6 +271,12 @@ export default {
             offset: 3,
             criteria: 'receipt_number',
             search: '',
+            itemArray: [],
+            item_id: 0,
+            code: '',
+            item: '',
+            price: 0,
+            quantity: 0,
         }
     },
     computed: {
@@ -352,6 +360,23 @@ export default {
             let me = this;
             me.loading = true;
             me.supplier_id = val1.id;
+        },
+        searchItem() {
+            let me = this;
+            let url = '/item/searchItem?filter=' + me.code;
+
+            axios.get(url).then(function (response) {
+                response = response.data;
+                me.itemArray = response.items;
+
+                if (me.itemArray.length > 0) {
+                    me.item = me.itemArray[0]['name'];
+                    me.item_id = me.itemArray[0]['id'];
+                } else {
+                    me.item = 'There is no item';
+                    me.item_id = 0;
+                }
+            })
         },
         changePage(page, search, criteria) {
             let me = this;

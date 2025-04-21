@@ -12,9 +12,9 @@ class ItemController extends Controller
      */
     public function index(Request $request)
     {
-        // if (!$request->ajax()) {
-        //     return redirect('/');
-        // }
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
 
         $search = $request->search;
         $criteria = $request->criteria;
@@ -41,6 +41,18 @@ class ItemController extends Controller
             ],
             'items' => $items
         ];
+    }
+
+    public function searchItem(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $filter = $request->filter;
+        $items = Item::where('code', '=', $filter)
+            ->select('id', 'name')->orderBy('name', 'asc')->take(1)->get();
+
+        return ['items' => $items];
     }
 
     /**
