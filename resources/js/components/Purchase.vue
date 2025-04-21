@@ -135,7 +135,7 @@
                         <input type="number" class="form-control" id="quantity" value="0" v-model="quantity">
                     </div>
                     <div class="col-md-2 mt-4">
-                        <button type="button" class="btn btn-success form-control"><span class="cil-plus"></span>
+                        <button type="button" class="btn btn-success form-control" @click="addDetail()"><span class="cil-plus"></span>
                         </button>
                     </div>
                 </div>
@@ -151,42 +151,24 @@
                                     <th>Subtotal</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                <tr>
-                                    <th>
+                            <tbody v-if="detailArray.length">
+                                <tr v-for="detail in detailArray" :key="detail.id">
+                                    <td>
                                         <button type="button" class="btn btn-danger"><span
                                                 class="cil-contrast"></span></button>
-                                    </th>
-                                    <th>
-                                        Item n
-                                    </th>
-                                    <th>
-                                        <input type="number" name="" id="" value="3" class="form-control">
-                                    </th>
-                                    <th>
-                                        <input type="number" name="" id="" value="2" class="form-control">
-                                    </th>
-                                    <th>
-                                        $ 6.00
-                                    </th>
-                                </tr>
-                                <tr>
-                                    <th>
-                                        <button type="button" class="btn btn-danger"><span
-                                                class="cil-contrast"></span></button>
-                                    </th>
-                                    <th>
-                                        Item n
-                                    </th>
-                                    <th>
-                                        <input type="number" name="" id="" value="3" class="form-control">
-                                    </th>
-                                    <th>
-                                        <input type="number" name="" id="" value="2" class="form-control">
-                                    </th>
-                                    <th>
-                                        $ 6.00
-                                    </th>
+                                    </td>
+                                    <td v-text="detail.item"></td>
+                                    <td>
+                                        <input type="number" name="" id="" value="3" class="form-control"
+                                            v-model="detail.price">
+                                    </td>
+                                    <td>
+                                        <input type="number" name="" id="" value="2" class="form-control"
+                                            v-model="detail.quantity">
+                                    </td>
+                                    <td>
+                                        {{ detail.price * detail.quantity }}
+                                    </td>
                                 </tr>
                                 <tr>
                                     <td colspan="4" align="right"><strong>Subtotal</strong></td>
@@ -199,6 +181,11 @@
                                 <tr>
                                     <td colspan="4" align="right"><strong>Net total:</strong></td>
                                     <td>$ 6</td>
+                                </tr>
+                            </tbody>
+                            <tbody v-else>
+                                <tr>
+                                    <td colspan="5">There are no items added.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -237,7 +224,6 @@
 </template>
 
 <script>
-import axios, { Axios } from 'axios';
 import Swal from 'sweetalert2';
 
 export default {
@@ -386,6 +372,15 @@ export default {
 
             // Send the request to view the data of that page.
             me.listPurchase(page, search, criteria);
+        },
+        addDetail() {
+            let me = this;
+            me.detailArray.push({
+                item_id: me.item_id,
+                item: me.item,
+                quantity: me.quantity,
+                price: me.price
+            });
         },
         registerPerson() {
             if (this.validatePerson()) {
