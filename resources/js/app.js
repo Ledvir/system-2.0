@@ -30,6 +30,8 @@ import Supplier from './components/Supplier.vue';
 import Rol from './components/Rol.vue';
 import User from './components/User.vue';
 import Purchase from './components/Purchase.vue';
+import vSelect from "vue-select";
+import 'vue-select/dist/vue-select.css';
 
 const app = createApp({
     data() {
@@ -46,4 +48,5 @@ app.component('supplier', Supplier);
 app.component('rol', Rol);
 app.component('user', User);
 app.component('purchase', Purchase);
+app.component("v-select", vSelect);
 app.mount('#app');

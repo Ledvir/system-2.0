@@ -90,10 +90,8 @@
                 <div class="row mb-3">
                     <div class="col-md-9">
                         <label for="supplier" class="form-label">Supplier(*)</label>
-                        <select id="supplier" class="form-select">
-                            <option selected>Choose...</option>
-                            <option>...</option>
-                        </select>
+                        <v-select @search="selectSupplier" label="name" :options="arraySupplier"
+                            placeholder="Search suppliers..." @update:modelValue="getSupplierData"></v-select>
                     </div>
                     <div class="col-md-3">
                         <label for="tax" class="form-label">Tax(*)</label>
@@ -252,6 +250,7 @@ export default {
             tax: 0.18,
             total: 0.0,
             purchaseArray: [],
+            arraySupplier: [],
             detailArray: [],
             listing: 1,
             myModal: null,
@@ -326,16 +325,19 @@ export default {
                     // always executed
                 });
         },
-        selectRole() {
+        selectSupplier(search, loading) {
             let me = this;
-            let url = '/role/selectRole';
+            loading(true);
+
+            let url = '/supplier/selectSupplier?filter=' + search;
 
             // Make a request for a user with a given ID
             axios.get(url)
                 .then(function (response) {
                     // handle success                    
                     response = response.data;
-                    me.roleArray = response.roles;
+                    q: search
+                    me.arraySupplier = response.suppliers;
                 })
                 .catch(function (error) {
                     // handle error
@@ -343,7 +345,13 @@ export default {
                 })
                 .finally(function () {
                     // always executed
+                    loading(false);
                 });
+        },
+        getSupplierData(val1) {
+            let me = this;
+            me.loading = true;
+            me.supplier_id = val1.id;
         },
         changePage(page, search, criteria) {
             let me = this;

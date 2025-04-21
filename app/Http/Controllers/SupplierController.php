@@ -45,6 +45,21 @@ class SupplierController extends Controller
         ];
     }
 
+    public function selectSupplier(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $filter = $request->filter;
+        $suppliers = Supplier::join('people', 'suppliers.id', '=', 'people.id')
+            ->where('people.name', 'like', '%'. $filter . '%')
+            ->orWhere('people.document_number', 'like', '%'. $filter . '%')
+            ->select('people.id', 'people.name', 'people.document_number')
+            ->orderBy('people.name', 'asc')->get();
+
+        return ['suppliers' => $suppliers];
+    }
+
     /**
      * Show the form for creating a new resource.
      */

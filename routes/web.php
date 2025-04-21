@@ -46,6 +46,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/supplier', [SupplierController::class, 'index']);
         Route::post('/supplier/store', [SupplierController::class, 'store']);
         Route::put('/supplier/update', [SupplierController::class, 'update']);
+        Route::get('/supplier/selectSupplier', [SupplierController::class, 'selectSupplier']);
 
         Route::get('/purchase', [PurchaseController::class, 'index']);
         Route::post('/purchase/store', [PurchaseController::class, 'store']);
@@ -75,6 +76,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/supplier', [SupplierController::class, 'index']);
         Route::post('/supplier/store', [SupplierController::class, 'store']);
         Route::put('/supplier/update', [SupplierController::class, 'update']);
+        Route::get('/supplier/selectSupplier', [SupplierController::class, 'selectSupplier']);
 
         Route::get('/purchase', [PurchaseController::class, 'index']);
         Route::post('/purchase/store', [PurchaseController::class, 'store']);
