@@ -46,7 +46,7 @@
                                 <td>
                                     <!-- Button trigger modal -->
                                     <button @click="openModal('purchase', 'update', purchase)" type="button"
-                                        class="btn btn-success"><span class="cil-eye"></span></button> &nbsp;
+                                        class="btn btn-success"><span class="cil-circle"></span></button> &nbsp;
                                     <template v-if="purchase.status == 'Registered'">
                                         <button type="button" class="btn btn-danger"
                                             @click="deactivatePurchase(purchase.id)"><span
@@ -114,6 +114,14 @@
                         <label for="receipt_number" class="form-label">Receipt Number(*)</label>
                         <input type="text" class="form-control" id="receipt_number" placeholder="000xx"
                             v-model="receipt_number">
+                    </div>
+                    <div class="col-md-12">
+                        <div class="" v-show="purchaseError">
+                            <div class="text-center">
+                                <div v-for="error in errorDisplayMessagePurchase" :key="error" v-text="error"
+                                    class="text-danger"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="row">
@@ -523,58 +531,84 @@ export default {
                     // always executed
                 });
         },
-        registerPerson() {
-            if (this.validatePerson()) {
+        registerPurchase() {
+            if (this.validatePurchase()) {
                 return;
             }
 
             let me = this;
 
-            axios.post('/user/store', {
-                'name': this.name,
-                'document_type': this.document_type,
-                'document_number': this.document_number,
-                'address': this.address,
-                'phone': this.phone,
-                'email': this.email,
-                'user': this.user,
-                'password': this.password,
-                'role_id': this.role_id,
+            axios.post('/purchase/store', {
+                'supplier_id': this.supplier_id,
+                'receipt_type': this.receipt_type,
+                'receipt_series': this.receipt_series,
+                'receipt_number': this.receipt_number,
+                'tax': this.tax,
+                'total': this.total,
+                'data': this.detailArray,
             }).then(function (response) {
-                me.closeModal();
-                me.listPerson(1, '', 'name');
+                me.listing = 1;
+                me.listPurchase(1, '', 'receipt_number');
+                me.supplier_id = 0;
+                me.receipt_type = 'TICKET';
+                me.receipt_series = '';
+                me.receipt_number = '';
+                me.tax = 0.18;
+                me.total = 0.0;
+                me.item_id = '';
+                me.item = '';
+                me.quantity = 0;
+                me.price = 0;
+                me.detailArray = [];
             }).catch(function (error) {
                 console.log(error);
             });
         },
-        validatePerson() {
-            this.personError = 0;
-            this.errorDisplayMessagePerson = [];
+        validatePurchase() {
+            this.purchaseError = 0;
+            this.errorDisplayMessagePurchase = [];
 
-            if (!this.name) {
-                this.errorDisplayMessagePerson.push('The person\'s name cannot be empty.');
+            if (this.supplier_id == 0) {
+                this.errorDisplayMessagePurchase.push('Select a supplier.');
             }
 
-            if (!this.user) {
-                this.errorDisplayMessagePerson.push('The username cannot be empty.');
+            if (this.receipt_type == 0) {
+                this.errorDisplayMessagePurchase.push('Select the receipt.');
             }
 
-            if (!this.password) {
-                this.errorDisplayMessagePerson.push('The password cannot be empty.');
+            if (!this.receipt_number) {
+                this.errorDisplayMessagePurchase.push('Enter the receipt number.');
             }
 
-            if (this.role_id == 0) {
-                this.errorDisplayMessagePerson.push('You must select a role for the user.');
+            if (!this.tax) {
+                this.errorDisplayMessagePurchase.push('Enter the purchase tax.');
             }
 
-            if (this.errorDisplayMessagePerson.length) {
-                this.personError = 1;
+            if (this.detailArray.length <= 0) {
+                this.errorDisplayMessagePurchase.push('Enter details.');
             }
 
-            return this.personError;
+            if (this.errorDisplayMessagePurchase.length) {
+                this.purchaseError = 1;
+            }
+
+            return this.purchaseError;
         },
         showDetail() {
-            this.listing = 0;
+            let me = this;
+            me.listing = 0;
+
+            me.supplier_id = 0;
+            me.receipt_type = 'TICKET';
+            me.receipt_series = '';
+            me.receipt_number = '';
+            me.tax = 0.18;
+            me.total = 0.0;
+            me.item_id = '';
+            me.item = '';
+            me.quantity = 0;
+            me.price = 0;
+            me.detailArray = [];
         },
         hideDetail() {
             this.listing = 1;

@@ -13,8 +13,10 @@ return new class extends Migration
     {
         Schema::create('purchases', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('supplier_id')->constrained();
-            $table->foreignId('user_id')->constrained();
+            $table->foreignId('supplier_id')->constrained();            
+            $table->unsignedBigInteger('user_id');
+ 
+            $table->foreign('user_id')->references('id')->on('users');
             $table->string('receipt_type');
             $table->string('receipt_series')->nullable();
             $table->string('receipt_number');

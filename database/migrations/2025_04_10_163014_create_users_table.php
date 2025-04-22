@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->unsignedBigInteger('id');
+        Schema::create('users', function (Blueprint $table) {            
+            $table->unsignedBigInteger('id')->primary();
 
             $table->foreign('id')->references('id')->on('people');
 
