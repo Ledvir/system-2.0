@@ -18,6 +18,14 @@ return new class extends Migration
             $table->integer('quantity');
             $table->decimal('price', total: 11, places: 2);            
         });
+
+        DB::unprepared('
+            CREATE TRIGGER tr_updStockPurchase AFTER INSERT ON purchase_details
+                FOR EACH ROW BEGIN
+                UPDATE items SET stock = stock + NEW.quantity
+                WHERE items.id = NEW.item_id;
+            END;
+        ');
     }
 
     /**
