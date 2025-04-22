@@ -247,8 +247,8 @@
                                 <tr v-for="item in itemArray" :key="item.id">
                                     <td>
                                         <!-- Button trigger modal -->
-                                        <button @click="addModalDetail(item)" type="button"
-                                            class="btn btn-warning"><span class="cil-check"></span></button>
+                                        <button type="button" class="btn btn-success"
+                                            @click="addModalDetail(item)"><span class="cil-check"></span></button>
                                     </td>
                                     <td v-text="item.code"></td>
                                     <td v-text="item.name"></td>
@@ -486,7 +486,23 @@ export default {
             }
         },
         addModalDetail(data = []) {
+            let me = this;
 
+            if (me.find(data['id'])) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "This article has already been added.",
+                    // footer: '<a href="#">Why do I have this issue?</a>'
+                });
+            } else {
+                me.detailArray.push({
+                    item_id: data['id'],
+                    item: data['name'],
+                    quantity: 1,
+                    price: 1
+                });
+            }
         },
         listItem(search, criteria) {
             let me = this;
@@ -497,7 +513,7 @@ export default {
                 .then(function (response) {
                     // handle success
                     response = response.data;
-                    me.itemArray = response.items.data;                    
+                    me.itemArray = response.items.data;
                 })
                 .catch(function (error) {
                     // handle error
@@ -568,6 +584,7 @@ export default {
             this.modalTitle = '';
         },
         openModal() {
+            this.itemArray = [];
             this.myModal.show();
             this.modalTitle = 'Select one or more items.';
         },
