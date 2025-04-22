@@ -123,7 +123,8 @@
                         <div class="input-group mb-3">
                             <input type="text" class="form-control" placeholder="Enter item" aria-label="Item"
                                 aria-describedby="button-addon2" v-model="code" @keyup.enter="searchItem()">
-                            <button class="btn btn-primary" type="button" id="button-addon2">...</button>
+                            <button class="btn btn-primary" type="button" id="button-addon2"
+                                @click="openModal">...</button>
                             <input type="text" name="" id="" readonly class="form-control" v-model="item">
                         </div>
                     </div>
@@ -206,14 +207,66 @@
 
     <!-- Add/Edit Modal -->
     <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="exampleModalLabel" v-text="modalTitle"></h5>
                     <button type="button" class="btn-close" @click="closeModal()" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="input-group mb-3">
+                                <select class="form-select" v-model="Icriteria">
+                                    <option value="name">Name</option>
+                                    <option value="description">Description</option>
+                                    <option value="code">Code</option>
+                                </select>
+                                <input type="text" v-model="searchI" @keyup.enter="listItem(searchI, Icriteria)"
+                                    class="form-control" placeholder="Text to search">
+                                <button class="btn btn-primary" type="submit"
+                                    @click="listItem(searchI, Icriteria)"><span class="cil-search"></span>
+                                    Search</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Options</th>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Sale Price</th>
+                                    <th>Stock</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="item in itemArray" :key="item.id">
+                                    <td>
+                                        <!-- Button trigger modal -->
+                                        <button @click="addModalDetail(item)" type="button"
+                                            class="btn btn-warning"><span class="cil-check"></span></button>
+                                    </td>
+                                    <td v-text="item.code"></td>
+                                    <td v-text="item.name"></td>
+                                    <td v-text="item.category_name"></td>
+                                    <td v-text="item.sale_price"></td>
+                                    <td v-text="item.stock"></td>
+                                    <td>
+                                        <div v-if="item.status">
+                                            <span class="badge text-bg-success">Active</span>
+                                        </div>
+                                        <div v-else>
+                                            <span class="badge text-bg-danger">Disabled</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" @click="closeModal()">Close</button>
@@ -263,6 +316,8 @@ export default {
             offset: 3,
             criteria: 'receipt_number',
             search: '',
+            Icriteria: 'name',
+            searchI: '',
             itemArray: [],
             item_id: 0,
             code: '',
@@ -430,6 +485,28 @@ export default {
                 }
             }
         },
+        addModalDetail(data = []) {
+
+        },
+        listItem(search, criteria) {
+            let me = this;
+            let url = '/item/listItem?search=' + search + '&criteria=' + criteria;
+
+            // Make a request for a user with a given ID
+            axios.get(url)
+                .then(function (response) {
+                    // handle success
+                    response = response.data;
+                    me.itemArray = response.items.data;                    
+                })
+                .catch(function (error) {
+                    // handle error
+                    console.log(error);
+                })
+                .finally(function () {
+                    // always executed
+                });
+        },
         registerPerson() {
             if (this.validatePerson()) {
                 return;
@@ -447,31 +524,6 @@ export default {
                 'user': this.user,
                 'password': this.password,
                 'role_id': this.role_id,
-            }).then(function (response) {
-                me.closeModal();
-                me.listPerson(1, '', 'name');
-            }).catch(function (error) {
-                console.log(error);
-            });
-        },
-        updatePerson() {
-            if (this.validatePerson()) {
-                return;
-            }
-
-            let me = this;
-
-            axios.put('/user/update', {
-                'name': this.name,
-                'document_type': this.document_type,
-                'document_number': this.document_number,
-                'address': this.address,
-                'phone': this.phone,
-                'email': this.email,
-                'user': this.user,
-                'password': this.password,
-                'role_id': this.role_id,
-                'id': this.person_id
             }).then(function (response) {
                 me.closeModal();
                 me.listPerson(1, '', 'name');
@@ -514,62 +566,10 @@ export default {
         closeModal() {
             this.myModal.hide();
             this.modalTitle = '';
-            this.name = '';
-            this.document_type = 'DNI';
-            this.document_number = '';
-            this.address = '';
-            this.phone = '';
-            this.email = '';
-            this.user = '';
-            this.password = '';
-            this.role_id = 0;
-            this.personError = 0;
         },
-        openModal(model, action, data = []) {
-            this.selectRole();
-            switch (model) {
-                case 'person':
-                    switch (action) {
-                        case 'register':
-                            this.myModal.show();
-                            this.modalTitle = 'Register User';
-                            this.name = '';
-                            this.document_type = 'DNI';
-                            this.document_number = '';
-                            this.address = '';
-                            this.phone = '';
-                            this.email = '';
-                            this.user = '';
-                            this.password = '';
-                            this.role_id = 0;
-                            this.actionType = 1;
-                            break;
-
-                        case 'update':
-                            // console.log(data);
-                            this.myModal.show();
-                            this.modalTitle = 'Update User';
-                            this.actionType = 2;
-                            this.person_id = data['id'];
-                            this.name = data['name'];
-                            this.document_type = data['document_type'];
-                            this.document_number = data['document_number'];
-                            this.address = data['address'];
-                            this.phone = data['phone'];
-                            this.email = data['email'];
-                            this.user = data['user'];
-                            this.password = data['password'];
-                            this.role_id = data['role_id'];
-                            break;
-
-                        default:
-                            break;
-                    }
-                    break;
-
-                default:
-                    break;
-            }
+        openModal() {
+            this.myModal.show();
+            this.modalTitle = 'Select one or more items.';
         },
         deactivateUser(id) {
             const swalWithBootstrapButtons = Swal.mixin({

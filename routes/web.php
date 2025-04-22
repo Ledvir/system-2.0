@@ -43,6 +43,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/item/destroy', [ItemController::class, 'destroy']);
         Route::put('/item/restore', [ItemController::class, 'restore']);
         Route::get('/item/searchItem', [ItemController::class, 'searchItem']);
+        Route::get('/item/listItem', [ItemController::class, 'listItem']);
 
         Route::get('/supplier', [SupplierController::class, 'index']);
         Route::post('/supplier/store', [SupplierController::class, 'store']);
@@ -74,6 +75,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/item/destroy', [ItemController::class, 'destroy']);
         Route::put('/item/restore', [ItemController::class, 'restore']);
         Route::get('/item/searchItem', [ItemController::class, 'searchItem']);
+        Route::get('/item/listItem', [ItemController::class, 'listItem']);
 
         Route::get('/supplier', [SupplierController::class, 'index']);
         Route::post('/supplier/store', [SupplierController::class, 'store']);

@@ -43,6 +43,31 @@ class ItemController extends Controller
         ];
     }
 
+    public function listItem(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $search = $request->search;
+        $criteria = $request->criteria;
+
+        if ($search == '') {
+            $items = Item::join('categories', 'items.category_id', '=', 'categories.id')
+                ->select('items.*', 'categories.name as category_name')
+                ->orderBy('id', 'desc')->paginate(5);
+        } else {
+            $items = Item::join('categories', 'items.category_id', '=', 'categories.id')
+                ->select('items.*', 'categories.name as category_name')
+                ->where('items.'.$criteria, 'like', '%'. $search . '%')
+                ->orderBy('id', 'desc')->paginate(5);            
+        }
+        
+        return [            
+            'items' => $items
+        ];
+    }
+
     public function searchItem(Request $request) {
         if (!$request->ajax()) {
             return redirect('/');
