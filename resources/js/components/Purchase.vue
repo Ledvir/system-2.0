@@ -118,7 +118,8 @@
                 </div>
                 <div class="row">
                     <div class="col-md-4">
-                        <label for="price" class="form-label">Item</label>
+                        <label for="price" class="form-label">Item <span style="color:red;"
+                                v-show="item_id == 0">(*Select)</span></label>
                         <div class="input-group mb-3">
                             <input type="text" class="form-control" placeholder="Enter item" aria-label="Item"
                                 aria-describedby="button-addon2" v-model="code" @keyup.enter="searchItem()">
@@ -127,15 +128,18 @@
                         </div>
                     </div>
                     <div class="col-md-2">
-                        <label for="price" class="form-label">Price</label>
+                        <label for="price" class="form-label">Price <span style="color:red;"
+                                v-show="price == 0">(*Enter)</span></label>
                         <input type="number" class="form-control" id="price" step="any" value="0" v-model="price">
                     </div>
                     <div class="col-md-2">
-                        <label for="quantity" class="form-label">Quantity</label>
+                        <label for="quantity" class="form-label">Quantity <span style="color: red;"
+                                v-show="quantity == 0">(*Enter)</span></label>
                         <input type="number" class="form-control" id="quantity" value="0" v-model="quantity">
                     </div>
                     <div class="col-md-2 mt-4">
-                        <button type="button" class="btn btn-success form-control" @click="addDetail()"><span class="cil-plus"></span>
+                        <button type="button" class="btn btn-success form-control" @click="addDetail()"><span
+                                class="cil-plus"></span>
                         </button>
                     </div>
                 </div>
@@ -373,14 +377,44 @@ export default {
             // Send the request to view the data of that page.
             me.listPurchase(page, search, criteria);
         },
+        find(id) {
+            let sw = 0;
+            for (let i = 0; i < this.detailArray.length; i++) {
+                if (this.detailArray[i].item_id == id) {
+                    sw = true;
+                }
+
+            }
+            return sw;
+        },
         addDetail() {
             let me = this;
-            me.detailArray.push({
-                item_id: me.item_id,
-                item: me.item,
-                quantity: me.quantity,
-                price: me.price
-            });
+
+            if (me.item_id == 0 || me.quantity == 0 || me.price == 0) {
+
+            } else {
+                if (me.find(me.item_id)) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Oops...",
+                        text: "This article has already been added.",
+                        // footer: '<a href="#">Why do I have this issue?</a>'
+                    });
+                } else {
+                    me.detailArray.push({
+                        item_id: me.item_id,
+                        item: me.item,
+                        quantity: me.quantity,
+                        price: me.price
+                    });
+
+                    me.code = '';
+                    me.item_id = 0;
+                    me.item = "";
+                    me.quantity = 0;
+                    me.price = 0;
+                }
+            }
         },
         registerPerson() {
             if (this.validatePerson()) {
