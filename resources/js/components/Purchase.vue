@@ -156,10 +156,10 @@
                                 </tr>
                             </thead>
                             <tbody v-if="detailArray.length">
-                                <tr v-for="detail in detailArray" :key="detail.id">
+                                <tr v-for="(detail, index) in detailArray" :key="detail.id">
                                     <td>
-                                        <button type="button" class="btn btn-danger"><span
-                                                class="cil-contrast"></span></button>
+                                        <button type="button" class="btn btn-danger" @click="deleteDetail(index)"><span
+                                                class="cil-trash"></span></button>
                                     </td>
                                     <td v-text="detail.item"></td>
                                     <td>
@@ -176,15 +176,15 @@
                                 </tr>
                                 <tr>
                                     <td colspan="4" align="right"><strong>Subtotal</strong></td>
-                                    <td>$ 5</td>
+                                    <td>$ {{ subtotal = (total - totalTax).toFixed(2) }}</td>
                                 </tr>
                                 <tr>
                                     <td colspan="4" align="right"><strong>Total tax:</strong></td>
-                                    <td>$ 1</td>
+                                    <td>$ {{ totalTax = ((total * tax / (1 + tax))).toFixed(2) }}</td>
                                 </tr>
                                 <tr>
                                     <td colspan="4" align="right"><strong>Net total:</strong></td>
-                                    <td>$ 6</td>
+                                    <td>$ {{ total = calculateTotal }}</td>
                                 </tr>
                             </tbody>
                             <tbody v-else>
@@ -241,6 +241,8 @@ export default {
             receipt_number: '',
             tax: 0.18,
             total: 0.0,
+            totalTax: 0.0,
+            subtotal: 0.0,
             purchaseArray: [],
             arraySupplier: [],
             detailArray: [],
@@ -300,6 +302,14 @@ export default {
             }
 
             return pagesArray;
+        },
+        calculateTotal: function () {
+            let result = 0.0;
+            for (let i = 0; i < this.detailArray.length; i++) {
+                result = result + (this.detailArray[i].price * this.detailArray[i].quantity)
+
+            }
+            return result;
         }
     },
     methods: {
@@ -386,6 +396,10 @@ export default {
 
             }
             return sw;
+        },
+        deleteDetail(index) {
+            let me = this;
+            me.detailArray.splice(index, 1);
         },
         addDetail() {
             let me = this;
