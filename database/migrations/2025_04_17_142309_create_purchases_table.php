@@ -26,6 +26,24 @@ return new class extends Migration
             $table->string('status');
             $table->timestamps();
         });
+
+        DB::unprepared('
+            CREATE TRIGGER tr_updStockPurchaseCancel AFTER UPDATE ON purchases FOR EACH ROW
+                BEGIN
+                    UPDATE items
+                    SET stock = stock - (
+                        SELECT pd.quantity
+                        FROM purchase_details pd
+                        WHERE pd.item_id = items.id
+                        AND pd.purchase_id = NEW.id
+                    )
+                    WHERE id IN (
+                        SELECT pd.item_id
+                        FROM purchase_details pd
+                        WHERE pd.purchase_id = NEW.id
+                    );
+                END;
+        ');
     }
 
     /**

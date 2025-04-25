@@ -622,7 +622,7 @@ export default {
             this.myModal.show();
             this.modalTitle = 'Select one or more items.';
         },
-        deactivateUser(id) {
+        deactivatePurchase(id) {
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -631,11 +631,11 @@ export default {
                 buttonsStyling: false
             });
             swalWithBootstrapButtons.fire({
-                title: "Are you sure you want to deactivate this user?",
+                title: "Are you sure you want to cancel this purchase?",
                 text: "You will be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
-                confirmButtonText: "Yes, deactivate it!",
+                confirmButtonText: "Yes, cancel it!",
                 cancelButtonText: "No, cancel!",
                 reverseButtons: true
             }).then((result) => {
@@ -643,59 +643,13 @@ export default {
 
                     let me = this;
 
-                    axios.put('/user/destroy', {
+                    axios.put('/purchase/destroy', {
                         'id': id
                     }).then(function (response) {
-                        me.listPerson(1, '', 'name');
+                        me.listPurchase(1, '', 'name');
                         swalWithBootstrapButtons.fire({
-                            title: "Deactivated!",
-                            text: "The user has been deactivated.",
-                            icon: "success"
-                        });
-                    }).catch(function (error) {
-                        console.log(error);
-                    });
-
-                } else if (
-                    /* Read more about handling dismissals below */
-                    result.dismiss === Swal.DismissReason.cancel
-                ) {
-                    // swalWithBootstrapButtons.fire({
-                    //     title: "Cancelled",
-                    //     text: "Your imaginary file is safe :)",
-                    //     icon: "error"
-                    // });
-                }
-            });
-        },
-        activateUser(id) {
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: "btn btn-success",
-                    cancelButton: "btn btn-danger"
-                },
-                buttonsStyling: false
-            });
-            swalWithBootstrapButtons.fire({
-                title: "Are you sure you want to activate this user?",
-                text: "You will be able to revert this!",
-                icon: "warning",
-                showCancelButton: true,
-                confirmButtonText: "Yes, activate it!",
-                cancelButtonText: "No, cancel!",
-                reverseButtons: true
-            }).then((result) => {
-                if (result.isConfirmed) {
-
-                    let me = this;
-
-                    axios.put('/user/restore', {
-                        'id': id
-                    }).then(function (response) {
-                        me.listPerson(1, '', 'name');
-                        swalWithBootstrapButtons.fire({
-                            title: "Activated!",
-                            text: "The user has been activated.",
+                            title: "Canceled!",
+                            text: "The purchase has been successfully canceled.",
                             icon: "success"
                         });
                     }).catch(function (error) {
