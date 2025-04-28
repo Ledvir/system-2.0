@@ -20,7 +20,7 @@
             <customer></customer>
         </template>
         <template v-if="menu == 6">
-            <h1>Sales</h1>
+            <sale></sale>
         </template>
         <template v-if="menu == 7">
             <rol></rol>
@@ -45,7 +45,7 @@
             <customer></customer>
         </template>
         <template v-if="menu == 6">
-            <h1>Sales</h1>
+            <sale></sale>
         </template>
         <template v-if="menu == 10">
             <h1>Sales report</h1>
