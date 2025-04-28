@@ -19,8 +19,8 @@
                             </select>
                             <input type="text" v-model="search" @keyup.enter="listSale(1, search, criteria)"
                                 class="form-control" placeholder="Text to search">
-                            <button class="btn btn-primary" type="submit"
-                                @click="listSale(1, search, criteria)"><span class="cil-search"></span>
+                            <button class="btn btn-primary" type="submit" @click="listSale(1, search, criteria)"><span
+                                    class="cil-search"></span>
                                 Search</button>
                         </div>
                     </div>
@@ -45,12 +45,11 @@
                             <tr v-for="sale in saleArray" :key="sale.id">
                                 <td>
                                     <!-- Button trigger modal -->
-                                    <button @click="seeSale(sale.id)" type="button"
-                                        class="btn btn-success"><span class="cil-circle"></span></button> &nbsp;
+                                    <button @click="seeSale(sale.id)" type="button" class="btn btn-success"><span
+                                            class="cil-circle"></span></button> &nbsp;
                                     <template v-if="sale.status == 'Registered'">
                                         <button type="button" class="btn btn-danger"
-                                            @click="deactivateSale(sale.id)"><span
-                                                class="cil-trash"></span></button>
+                                            @click="deactivateSale(sale.id)"><span class="cil-trash"></span></button>
                                     </template>
                                 </td>
                                 <td v-text="sale.user"></td>
@@ -89,9 +88,9 @@
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-md-9">
-                        <label for="supplier" class="form-label">Supplier(*)</label>
-                        <v-select @search="selectSupplier" label="name" :options="arraySupplier"
-                            placeholder="Search suppliers..." @update:modelValue="getSupplierData"></v-select>
+                        <label for="supplier" class="form-label">Customer(*)</label>
+                        <v-select @search="selectCustomer" label="name" :options="arrayCustomer"
+                            placeholder="Search customers..." @update:modelValue="getCustomerData"></v-select>
                     </div>
                     <div class="col-md-3">
                         <label for="tax" class="form-label">Tax(*)</label>
@@ -116,9 +115,9 @@
                             v-model="receipt_number">
                     </div>
                     <div class="col-md-12">
-                        <div class="" v-show="purchaseError">
+                        <div class="" v-show="saleError">
                             <div class="text-center">
-                                <div v-for="error in errorDisplayMessagePurchase" :key="error" v-text="error"
+                                <div v-for="error in errorDisplayMessageSale" :key="error" v-text="error"
                                     class="text-danger"></div>
                             </div>
                         </div>
@@ -146,6 +145,10 @@
                                 v-show="quantity == 0">(*Enter)</span></label>
                         <input type="number" class="form-control" id="quantity" value="0" v-model="quantity">
                     </div>
+                    <div class="col-md-2">
+                        <label for="discount" class="form-label">Discount</label>
+                        <input type="number" class="form-control" id="discount" value="0" v-model="discount">
+                    </div>
                     <div class="col-md-2 mt-4">
                         <button type="button" class="btn btn-success form-control" @click="addDetail()"><span
                                 class="cil-plus"></span>
@@ -161,6 +164,7 @@
                                     <th>Item</th>
                                     <th>price</th>
                                     <th>Quantity</th>
+                                    <th>Discount</th>
                                     <th>Subtotal</th>
                                 </tr>
                             </thead>
@@ -172,33 +176,36 @@
                                     </td>
                                     <td v-text="detail.item"></td>
                                     <td>
-                                        <input type="number" name="" id="" value="3" class="form-control"
-                                            v-model="detail.price">
+                                        <input type="number" name="" id="" class="form-control" v-model="detail.price">
                                     </td>
                                     <td>
-                                        <input type="number" name="" id="" value="2" class="form-control"
+                                        <input type="number" name="" id="" class="form-control"
                                             v-model="detail.quantity">
+                                    </td>
+                                    <td>
+                                        <input type="number" name="" id="" class="form-control"
+                                            v-model="detail.discount">
                                     </td>
                                     <td>
                                         {{ detail.price * detail.quantity }}
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="4" align="right"><strong>Subtotal</strong></td>
+                                    <td colspan="5" align="right"><strong>Subtotal</strong></td>
                                     <td>$ {{ subtotal = (total - totalTax).toFixed(2) }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="4" align="right"><strong>Total tax:</strong></td>
+                                    <td colspan="5" align="right"><strong>Total tax:</strong></td>
                                     <td>$ {{ totalTax = ((total * tax / (1 + tax))).toFixed(2) }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="4" align="right"><strong>Net total:</strong></td>
+                                    <td colspan="5" align="right"><strong>Net total:</strong></td>
                                     <td>$ {{ total = calculateTotal }}</td>
                                 </tr>
                             </tbody>
                             <tbody v-else>
                                 <tr>
-                                    <td colspan="5">There are no items added.</td>
+                                    <td colspan="6">There are no items added.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -206,7 +213,7 @@
                 </div>
                 <div class="d-grid gap-2 d-md-block">
                     <button class="btn btn-secondary me-md-2" type="button" @click="hideDetail()">Close</button>
-                    <button class="btn btn-primary" type="button" @click="registerPurchase()">Register Purchase</button>
+                    <button class="btn btn-primary" type="button" @click="registerSale()">Register Sale</button>
                 </div>
             </div>
         </template>
@@ -402,6 +409,7 @@ export default {
             item: '',
             price: 0,
             quantity: 0,
+            discount: 0
         }
     },
     computed: {
