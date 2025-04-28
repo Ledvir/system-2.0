@@ -32,7 +32,7 @@ class PurchaseController extends Controller
                 ->join('users', 'purchases.user_id', '=', 'users.id')
                 ->select('purchases.*', 'people.name', 'users.user')
                 ->where('purchases.'.$criteria, 'like', '%'. $search . '%')
-                ->orderBy('id', 'desc')->paginate(5);
+                ->orderBy('purchases.id', 'desc')->paginate(5);
         }
         
         return [
@@ -59,7 +59,7 @@ class PurchaseController extends Controller
             ->join('users', 'purchases.user_id', '=', 'users.id')
             ->select('purchases.*', 'people.name', 'users.user')
             ->where('purchases.id', '=', $id)
-            ->take(1)->get();
+            ->orderBy('purchases.id', 'desc')->take(1)->get();
         
         return ['purchase' => $purchase];
     }
@@ -108,7 +108,7 @@ class PurchaseController extends Controller
             $purchase->receipt_type = $request->receipt_type;
             $purchase->receipt_series = $request->receipt_series;
             $purchase->receipt_number = $request->receipt_number;
-            $purchase->datetime = $mytime->toDateString();
+            $purchase->datetime = $mytime->toDateTimeString();
             $purchase->tax = $request->tax;
             $purchase->total = $request->total;
             $purchase->status = 'Registered';

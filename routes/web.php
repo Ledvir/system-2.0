@@ -6,6 +6,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\Administrator;
@@ -61,6 +62,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/customer', [CustomerController::class, 'index']);
         Route::post('/customer/store', [CustomerController::class, 'store']);
         Route::put('/customer/update', [CustomerController::class, 'update']);
+
+        Route::get('/sale', [SaleController::class, 'index']);
+        Route::post('/sale/store', [SaleController::class, 'store']);
+        Route::put('/sale/destroy', [SaleController::class, 'destroy']);
+        Route::get('/sale/getHeader', [SaleController::class, 'getHeader']);
+        Route::get('/sale/getDetails', [SaleController::class, 'getDetails']);
     });
     
     Route::middleware([Administrator::class])->group(function () {
@@ -93,6 +100,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/customer', [CustomerController::class, 'index']);
         Route::post('/customer/store', [CustomerController::class, 'store']);
         Route::put('/customer/update', [CustomerController::class, 'update']);
+
+        Route::get('/sale', [SaleController::class, 'index']);
+        Route::post('/sale/store', [SaleController::class, 'store']);
+        Route::put('/sale/destroy', [SaleController::class, 'destroy']);
+        Route::get('/sale/getHeader', [SaleController::class, 'getHeader']);
+        Route::get('/sale/getDetails', [SaleController::class, 'getDetails']);
 
         Route::get('/role', [RoleController::class, 'index']);
         Route::get('/role/selectRole', [RoleController::class, 'selectRole']);
