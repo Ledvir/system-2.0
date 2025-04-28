@@ -48,6 +48,37 @@ class PurchaseController extends Controller
         ];
     }
 
+    public function getHeader(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $id = $request->id;
+
+        $purchase = Purchase::join('people', 'purchases.supplier_id', '=', 'people.id')
+            ->join('users', 'purchases.user_id', '=', 'users.id')
+            ->select('purchases.*', 'people.name', 'users.user')
+            ->where('purchases.id', '=', $id)
+            ->take(1)->get();
+        
+        return ['purchase' => $purchase];
+    }
+
+    public function getDetails(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $id = $request->id;
+
+        $details = PurchaseDetail::join('items', 'purchase_details.item_id', '=', 'items.id')
+            ->select('purchase_details.quantity', 'purchase_details.price', 'items.name as item')
+            ->where('purchase_details.id', '=', $id)
+            ->orderBy('purchase_details.id', 'desc')->get();
+        
+        return ['details' => $details];
+    }
+
     /**
      * Show the form for creating a new resource.
      */

@@ -53,6 +53,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/purchase', [PurchaseController::class, 'index']);
         Route::post('/purchase/store', [PurchaseController::class, 'store']);
         Route::put('/purchase/destroy', [PurchaseController::class, 'destroy']);
+        Route::get('/purchase/getHeader', [PurchaseController::class, 'getHeader']);
+        Route::get('/purchase/getDetails', [PurchaseController::class, 'getDetails']);
     });
     
     Route::middleware([Seller::class])->group(function () {
@@ -85,6 +87,8 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/purchase', [PurchaseController::class, 'index']);
         Route::post('/purchase/store', [PurchaseController::class, 'store']);
         Route::put('/purchase/destroy', [PurchaseController::class, 'destroy']);
+        Route::get('/purchase/getHeader', [PurchaseController::class, 'getHeader']);
+        Route::get('/purchase/getDetails', [PurchaseController::class, 'getDetails']);
 
         Route::get('/customer', [CustomerController::class, 'index']);
         Route::post('/customer/store', [CustomerController::class, 'store']);
