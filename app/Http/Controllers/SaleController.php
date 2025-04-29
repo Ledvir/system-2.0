@@ -165,7 +165,7 @@ class SaleController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Purchase $purchase, Request $request)
+    public function destroy(Sale $sale, Request $request)
     {
         if (!$request->ajax()) {
             return redirect('/');

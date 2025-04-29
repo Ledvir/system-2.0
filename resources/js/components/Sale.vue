@@ -228,8 +228,8 @@
             <div class="card-body">
                 <div class="row mb-3">
                     <div class="col-md-9">
-                        <label for="supplier" class="form-label">Supplier</label>
-                        <p v-text="supplier"></p>
+                        <label for="customer" class="form-label">Customer</label>
+                        <p v-text="customer"></p>
                     </div>
                     <div class="col-md-3">
                         <label for="tax" class="form-label">Tax</label>
@@ -256,6 +256,7 @@
                                     <th>Item</th>
                                     <th>price</th>
                                     <th>Quantity</th>
+                                    <th>Discount</th>
                                     <th>Subtotal</th>
                                 </tr>
                             </thead>
@@ -264,24 +265,25 @@
                                     <td v-text="detail.item"></td>
                                     <td v-text="detail.price"></td>
                                     <td v-text="detail.quantity"></td>
-                                    <td>{{ detail.price * detail.quantity }}</td>
+                                    <td v-text="detail.discount"></td>
+                                    <td>{{ detail.price * detail.quantity - discount }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="3" align="right"><strong>Subtotal</strong></td>
+                                    <td colspan="4" align="right"><strong>Subtotal</strong></td>
                                     <td>$ {{ subtotal = (total - totalTax).toFixed(2) }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="3" align="right"><strong>Total tax:</strong></td>
+                                    <td colspan="4" align="right"><strong>Total tax:</strong></td>
                                     <td>$ {{ totalTax = (total * tax).toFixed(2) }}</td>
                                 </tr>
                                 <tr>
-                                    <td colspan="3" align="right"><strong>Net total:</strong></td>
+                                    <td colspan="4" align="right"><strong>Net total:</strong></td>
                                     <td>$ {{ total }}</td>
                                 </tr>
                             </tbody>
                             <tbody v-else>
                                 <tr>
-                                    <td colspan="4">There are no items added.</td>
+                                    <td colspan="5">There are no items added.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -720,34 +722,34 @@ export default {
             me.item = '';
             me.quantity = 0;
             me.price = 0;
-            me.detailArray = [];            
+            me.detailArray = [];
         },
         hideDetail() {
             this.saleError = 0;
             this.listing = 1;
         },
-        seePurchase(id) {
+        seeSale(id) {
             let me = this;
 
             this.listing = 2;
 
             // Obtain purchase data
-            let purchaseArrayT = [];
-            let url = '/purchase/getHeader?id=' + id;
+            let saleArrayT = [];
+            let url = '/sale/getHeader?id=' + id;
 
             // Make a request for a user with a given ID
             axios.get(url)
                 .then(function (response) {
                     // handle success
                     response = response.data;
-                    purchaseArrayT = response.purchase;
+                    saleArrayT = response.sale;
 
-                    me.supplier = purchaseArrayT[0]['name'];
-                    me.receipt_type = purchaseArrayT[0]['receipt_type'];
-                    me.receipt_series = purchaseArrayT[0]['receipt_series'];
-                    me.receipt_number = purchaseArrayT[0]['receipt_number'];
-                    me.tax = purchaseArrayT[0]['tax'];
-                    me.total = purchaseArrayT[0]['total'];
+                    me.customer = saleArrayT[0]['name'];
+                    me.receipt_type = saleArrayT[0]['receipt_type'];
+                    me.receipt_series = saleArrayT[0]['receipt_series'];
+                    me.receipt_number = saleArrayT[0]['receipt_number'];
+                    me.tax = saleArrayT[0]['tax'];
+                    me.total = saleArrayT[0]['total'];
                 })
                 .catch(function (error) {
                     // handle error
@@ -758,7 +760,7 @@ export default {
                 });
 
             // Get the details data
-            let urld = '/purchase/getDetails?id=' + id;
+            let urld = '/sale/getDetails?id=' + id;
 
             // Make a request for a user with a given ID
             axios.get(urld)
@@ -784,7 +786,7 @@ export default {
             this.myModal.show();
             this.modalTitle = 'Select one or more items.';
         },
-        deactivatePurchase(id) {
+        deactivateSale(id) {
             const swalWithBootstrapButtons = Swal.mixin({
                 customClass: {
                     confirmButton: "btn btn-success",
@@ -793,7 +795,7 @@ export default {
                 buttonsStyling: false
             });
             swalWithBootstrapButtons.fire({
-                title: "Are you sure you want to cancel this purchase?",
+                title: "Are you sure you want to cancel this sale?",
                 text: "You will be able to revert this!",
                 icon: "warning",
                 showCancelButton: true,
@@ -805,13 +807,13 @@ export default {
 
                     let me = this;
 
-                    axios.put('/purchase/destroy', {
+                    axios.put('/sale/destroy', {
                         'id': id
                     }).then(function (response) {
-                        me.listPurchase(1, '', 'name');
+                        me.listSale(1, '', 'name');
                         swalWithBootstrapButtons.fire({
                             title: "Canceled!",
-                            text: "The purchase has been successfully canceled.",
+                            text: "The sale has been successfully canceled.",
                             icon: "success"
                         });
                     }).catch(function (error) {
