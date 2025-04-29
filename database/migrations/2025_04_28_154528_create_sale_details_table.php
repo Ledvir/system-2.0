@@ -19,6 +19,14 @@ return new class extends Migration
             $table->decimal('price', 10, 2);
             $table->decimal('discount', 10, 2)->default(0);
         });
+
+        DB::unprepared('
+            CREATE TRIGGER tr_updStockSale AFTER INSERT ON sale_details
+                FOR EACH ROW BEGIN
+                UPDATE items SET stock = stock - NEW.quantity
+                WHERE items.id = NEW.item_id;
+            END
+        ');
     }
 
     /**

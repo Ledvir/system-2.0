@@ -631,15 +631,15 @@ export default {
                     // always executed
                 });
         },
-        registerPurchase() {
-            if (this.validatePurchase()) {
+        registerSale() {
+            if (this.validateSale()) {
                 return;
             }
 
             let me = this;
 
-            axios.post('/purchase/store', {
-                'supplier_id': this.supplier_id,
+            axios.post('/sale/store', {
+                'customer_id': this.customer_id,
                 'receipt_type': this.receipt_type,
                 'receipt_series': this.receipt_series,
                 'receipt_number': this.receipt_number,
@@ -648,8 +648,8 @@ export default {
                 'data': this.detailArray,
             }).then(function (response) {
                 me.listing = 1;
-                me.listPurchase(1, '', 'receipt_number');
-                me.supplier_id = 0;
+                me.listSale(1, '', 'receipt_number');
+                me.customer_id = 0;
                 me.receipt_type = 'TICKET';
                 me.receipt_series = '';
                 me.receipt_number = '';
@@ -659,40 +659,52 @@ export default {
                 me.item = '';
                 me.quantity = 0;
                 me.price = 0;
+                me.stock = 0;
+                me.code = '';
+                me.discount = 0;
                 me.detailArray = [];
             }).catch(function (error) {
                 console.log(error);
             });
         },
-        validatePurchase() {
-            this.purchaseError = 0;
-            this.errorDisplayMessagePurchase = [];
+        validateSale() {
+            let me = this;
+            me.saleError = 0;
+            me.errorDisplayMessageSale = [];
+            let ite;
 
-            if (this.supplier_id == 0) {
-                this.errorDisplayMessagePurchase.push('Select a supplier.');
+            me.detailArray.map(function (x) {
+                if (x.quantity > x.stock) {
+                    ite = x.item + " with insufficient stock"
+                    me.errorDisplayMessageSale.push(ite);
+                }
+            })
+
+            if (me.customer_id == 0) {
+                me.errorDisplayMessageSale.push('Select a customer.');
             }
 
-            if (this.receipt_type == 0) {
-                this.errorDisplayMessagePurchase.push('Select the receipt.');
+            if (me.receipt_type == 0) {
+                me.errorDisplayMessageSale.push('Select the receipt.');
             }
 
-            if (!this.receipt_number) {
-                this.errorDisplayMessagePurchase.push('Enter the receipt number.');
+            if (!me.receipt_number) {
+                me.errorDisplayMessageSale.push('Enter the receipt number.');
             }
 
-            if (!this.tax) {
-                this.errorDisplayMessagePurchase.push('Enter the purchase tax.');
+            if (!me.tax) {
+                me.errorDisplayMessageSale.push('Enter the sale tax.');
             }
 
-            if (this.detailArray.length <= 0) {
-                this.errorDisplayMessagePurchase.push('Enter details.');
+            if (me.detailArray.length <= 0) {
+                me.errorDisplayMessageSale.push('Enter details.');
             }
 
-            if (this.errorDisplayMessagePurchase.length) {
-                this.purchaseError = 1;
+            if (me.errorDisplayMessageSale.length) {
+                me.saleError = 1;
             }
 
-            return this.purchaseError;
+            return me.saleError;
         },
         showDetail() {
             let me = this;
@@ -708,9 +720,10 @@ export default {
             me.item = '';
             me.quantity = 0;
             me.price = 0;
-            me.detailArray = [];
+            me.detailArray = [];            
         },
         hideDetail() {
+            this.saleError = 0;
             this.listing = 1;
         },
         seePurchase(id) {
