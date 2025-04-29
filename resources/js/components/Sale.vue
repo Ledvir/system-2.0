@@ -409,7 +409,8 @@ export default {
             item: '',
             price: 0,
             quantity: 0,
-            discount: 0
+            discount: 0,
+            stock: 0
         }
     },
     computed: {
@@ -504,7 +505,7 @@ export default {
         },
         searchItem() {
             let me = this;
-            let url = '/item/searchItem?filter=' + me.code;
+            let url = '/item/searchItemSale?filter=' + me.code;
 
             axios.get(url).then(function (response) {
                 response = response.data;
@@ -513,6 +514,8 @@ export default {
                 if (me.itemArray.length > 0) {
                     me.item = me.itemArray[0]['name'];
                     me.item_id = me.itemArray[0]['id'];
+                    me.price = me.itemArray[0]['sale_price'];
+                    me.sotck = me.itemArray[0]['stock'];
                 } else {
                     me.item = 'There is no item';
                     me.item_id = 0;
@@ -592,7 +595,7 @@ export default {
         },
         listItem(search, criteria) {
             let me = this;
-            let url = '/item/listItem?search=' + search + '&criteria=' + criteria;
+            let url = '/item/listItemSale?search=' + search + '&criteria=' + criteria;
 
             // Make a request for a user with a given ID
             axios.get(url)

@@ -68,6 +68,33 @@ class ItemController extends Controller
         ];
     }
 
+    public function listItemSale(Request $request)
+    {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $search = $request->search;
+        $criteria = $request->criteria;
+
+        if ($search == '') {
+            $items = Item::join('categories', 'items.category_id', '=', 'categories.id')
+                ->select('items.*', 'categories.name as category_name')
+                ->where('items.stock', '>', 0)
+                ->orderBy('id', 'desc')->paginate(5);
+        } else {
+            $items = Item::join('categories', 'items.category_id', '=', 'categories.id')
+                ->select('items.*', 'categories.name as category_name')
+                ->where('items.'.$criteria, 'like', '%'. $search . '%')
+                ->where('items.stock', '>', 0)
+                ->orderBy('items.id', 'desc')->paginate(5);            
+        }
+        
+        return [            
+            'items' => $items
+        ];
+    }
+
     public function searchItem(Request $request) {
         if (!$request->ajax()) {
             return redirect('/');
@@ -76,6 +103,20 @@ class ItemController extends Controller
         $filter = $request->filter;
         $items = Item::where('code', '=', $filter)
             ->select('id', 'name')->orderBy('name', 'asc')->take(1)->get();
+
+        return ['items' => $items];
+    }
+
+    public function searchItemSale(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $filter = $request->filter;
+        $items = Item::where('code', '=', $filter)
+            ->select('id', 'name', 'stock', 'sale_price')
+            ->where('stock', '>', 0)
+            ->orderBy('name', 'asc')->take(1)->get();
 
         return ['items' => $items];
     }

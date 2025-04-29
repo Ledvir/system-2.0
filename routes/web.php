@@ -63,6 +63,9 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/customer/store', [CustomerController::class, 'store']);
         Route::put('/customer/update', [CustomerController::class, 'update']);
 
+        Route::get('/item/searchItemSale', [ItemController::class, 'searchItemSale']);
+        Route::get('/item/listItemSale', [ItemController::class, 'listItemSale']);
+
         Route::get('/sale', [SaleController::class, 'index']);
         Route::post('/sale/store', [SaleController::class, 'store']);
         Route::put('/sale/destroy', [SaleController::class, 'destroy']);
@@ -85,6 +88,8 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/item/restore', [ItemController::class, 'restore']);
         Route::get('/item/searchItem', [ItemController::class, 'searchItem']);
         Route::get('/item/listItem', [ItemController::class, 'listItem']);
+        Route::get('/item/searchItemSale', [ItemController::class, 'searchItemSale']);
+        Route::get('/item/listItemSale', [ItemController::class, 'listItemSale']);
 
         Route::get('/supplier', [SupplierController::class, 'index']);
         Route::post('/supplier/store', [SupplierController::class, 'store']);
