@@ -89,7 +89,7 @@
                 <div class="row mb-3">
                     <div class="col-md-9">
                         <label for="supplier" class="form-label">Customer(*)</label>
-                        <v-select @search="selectCustomer" label="name" :options="arrayCustomer"
+                        <v-select @search="selectCustomer" label="name" :options="customerArray"
                             placeholder="Search customers..." @update:modelValue="getCustomerData"></v-select>
                     </div>
                     <div class="col-md-3">
@@ -474,11 +474,11 @@ export default {
                     // always executed
                 });
         },
-        selectSupplier(search, loading) {
+        selectCustomer(search, loading) {
             let me = this;
             loading(true);
 
-            let url = '/supplier/selectSupplier?filter=' + search;
+            let url = '/customer/selectCustomer?filter=' + search;
 
             // Make a request for a user with a given ID
             axios.get(url)
@@ -486,7 +486,7 @@ export default {
                     // handle success                    
                     response = response.data;
                     q: search
-                    me.arraySupplier = response.suppliers;
+                    me.customerArray = response.customers;
                 })
                 .catch(function (error) {
                     // handle error
@@ -497,10 +497,10 @@ export default {
                     loading(false);
                 });
         },
-        getSupplierData(val1) {
+        getCustomerData(val1) {
             let me = this;
             me.loading = true;
-            me.supplier_id = val1.id;
+            me.customer_id = val1.id;
         },
         searchItem() {
             let me = this;

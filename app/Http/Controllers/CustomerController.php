@@ -38,6 +38,20 @@ class CustomerController extends Controller
         ];
     }
 
+    public function selectCustomer(Request $request) {
+        if (!$request->ajax()) {
+            return redirect('/');
+        }
+
+        $filter = $request->filter;
+        $customers = Person::where('name', 'like', '%'. $filter . '%')
+            ->orWhere('document_number', 'like', '%'. $filter . '%')
+            ->select('id', 'name', 'document_number')
+            ->orderBy('name', 'asc')->get();
+
+        return ['customers' => $customers];
+    }
+
     /**
      * Show the form for creating a new resource.
      */

@@ -100,6 +100,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/customer', [CustomerController::class, 'index']);
         Route::post('/customer/store', [CustomerController::class, 'store']);
         Route::put('/customer/update', [CustomerController::class, 'update']);
+        Route::get('/customer/selectCustomer', [CustomerController::class, 'selectCustomer']);
 
         Route::get('/sale', [SaleController::class, 'index']);
         Route::post('/sale/store', [SaleController::class, 'store']);
