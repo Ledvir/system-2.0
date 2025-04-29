@@ -179,15 +179,20 @@
                                         <input type="number" name="" id="" class="form-control" v-model="detail.price">
                                     </td>
                                     <td>
+                                        <span style="color:red;" v-show="detail.quantity > detail.stock">Stock: {{
+                                            detail.stock }}</span>
                                         <input type="number" name="" id="" class="form-control"
                                             v-model="detail.quantity">
                                     </td>
                                     <td>
+                                        <span style="color:red;"
+                                            v-show="detail.discount > (detail.price * detail.quantity)">Higher
+                                            discount</span>
                                         <input type="number" name="" id="" class="form-control"
                                             v-model="detail.discount">
                                     </td>
                                     <td>
-                                        {{ detail.price * detail.quantity }}
+                                        {{ detail.price * detail.quantity - detail.discount }}
                                     </td>
                                 </tr>
                                 <tr>
@@ -448,7 +453,7 @@ export default {
         calculateTotal: function () {
             let result = 0.0;
             for (let i = 0; i < this.detailArray.length; i++) {
-                result = result + (this.detailArray[i].price * this.detailArray[i].quantity)
+                result = result + (this.detailArray[i].price * this.detailArray[i].quantity - this.detailArray[i].discount)
 
             }
             return result;
@@ -515,7 +520,7 @@ export default {
                     me.item = me.itemArray[0]['name'];
                     me.item_id = me.itemArray[0]['id'];
                     me.price = me.itemArray[0]['sale_price'];
-                    me.sotck = me.itemArray[0]['stock'];
+                    me.stock = me.itemArray[0]['stock'];
                 } else {
                     me.item = 'There is no item';
                     me.item_id = 0;
@@ -559,18 +564,30 @@ export default {
                         // footer: '<a href="#">Why do I have this issue?</a>'
                     });
                 } else {
-                    me.detailArray.push({
-                        item_id: me.item_id,
-                        item: me.item,
-                        quantity: me.quantity,
-                        price: me.price
-                    });
+                    if (me.quantity > me.stock) {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            text: "Out of stock!",
+                        });
+                    } else {
+                        me.detailArray.push({
+                            item_id: me.item_id,
+                            item: me.item,
+                            quantity: me.quantity,
+                            price: me.price,
+                            discount: me.discount,
+                            stock: me.stock
+                        });
 
-                    me.code = '';
-                    me.item_id = 0;
-                    me.item = "";
-                    me.quantity = 0;
-                    me.price = 0;
+                        me.code = '';
+                        me.item_id = 0;
+                        me.item = "";
+                        me.quantity = 0;
+                        me.price = 0;
+                        me.discount = 0;
+                        me.stock = 0
+                    }
                 }
             }
         },
@@ -589,7 +606,9 @@ export default {
                     item_id: data['id'],
                     item: data['name'],
                     quantity: 1,
-                    price: 1
+                    price: data['sale_price'],
+                    discount: 0,
+                    stock: data['stock']
                 });
             }
         },
