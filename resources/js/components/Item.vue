@@ -4,7 +4,8 @@
             <i class="cil-justify-center"></i> Items
             <!-- Button trigger modal -->
             <button @click="openModal('item', 'register')" type="button" class="btn btn-primary"><span
-                    class="cil-plus"></span> New</button>
+                    class="cil-plus"></span> New</button>&nbsp;
+            <button @click="loadPdf()" type="button" class="btn btn-info"><span class="cil-file"></span> Report</button>
         </div>
         <div class="card-body">
             <div class="row">
@@ -246,6 +247,9 @@ export default {
                 .finally(function () {
                     // always executed
                 });
+        },
+        loadPdf() {
+            window.open('http://system-2.0.test/item/listPdf', '_blank');
         },
         selectCategory() {
             let me = this;

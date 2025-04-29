@@ -55,12 +55,12 @@ class ItemController extends Controller
         if ($search == '') {
             $items = Item::join('categories', 'items.category_id', '=', 'categories.id')
                 ->select('items.*', 'categories.name as category_name')
-                ->orderBy('id', 'desc')->paginate(5);
+                ->orderBy('items.id', 'desc')->paginate(5);
         } else {
             $items = Item::join('categories', 'items.category_id', '=', 'categories.id')
                 ->select('items.*', 'categories.name as category_name')
                 ->where('items.'.$criteria, 'like', '%'. $search . '%')
-                ->orderBy('id', 'desc')->paginate(5);            
+                ->orderBy('items.id', 'desc')->paginate(5);            
         }
         
         return [            
@@ -93,6 +93,18 @@ class ItemController extends Controller
         return [            
             'items' => $items
         ];
+    }
+
+    public function listPdf() {
+        $items = Item::join('categories', 'items.category_id', '=', 'categories.id')
+            ->select('items.*', 'categories.name as category_name')
+            ->orderBy('items.name', 'desc')->get();
+
+        $cont = Item::count();
+
+        $pdf = \PDF::loadView('pdf.itemspdf', ['items' => $items, 'cont' => $cont]);
+
+        return $pdf->download('items.pdf');
     }
 
     public function searchItem(Request $request) {
