@@ -72,6 +72,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/sale/destroy', [SaleController::class, 'destroy']);
         Route::get('/sale/getHeader', [SaleController::class, 'getHeader']);
         Route::get('/sale/getDetails', [SaleController::class, 'getDetails']);
+        Route::get('/sale/pdf/{id}', [SaleController::class, 'pdf']);
     });
     
     Route::middleware([Administrator::class])->group(function () {
@@ -114,6 +115,7 @@ Route::middleware(['auth'])->group(function () {
         Route::put('/sale/destroy', [SaleController::class, 'destroy']);
         Route::get('/sale/getHeader', [SaleController::class, 'getHeader']);
         Route::get('/sale/getDetails', [SaleController::class, 'getDetails']);
+        Route::get('/sale/pdf/{id}', [SaleController::class, 'pdf']);
 
         Route::get('/role', [RoleController::class, 'index']);
         Route::get('/role/selectRole', [RoleController::class, 'selectRole']);

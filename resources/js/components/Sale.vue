@@ -47,6 +47,8 @@
                                     <!-- Button trigger modal -->
                                     <button @click="seeSale(sale.id)" type="button" class="btn btn-success"><span
                                             class="cil-circle"></span></button> &nbsp;
+                                    <button @click="pdfSale(sale.id)" type="button" class="btn btn-info"><span
+                                            class="cil-file"></span></button> &nbsp;
                                     <template v-if="sale.status == 'Registered'">
                                         <button type="button" class="btn btn-danger"
                                             @click="deactivateSale(sale.id)"><span class="cil-trash"></span></button>
@@ -529,6 +531,9 @@ export default {
                 }
             })
         },
+        pdfSale(id) {            
+            window.open('http://system-2.0.test/sale/pdf/' + id, '_blank');
+        },
         changePage(page, search, criteria) {
             let me = this;
 
@@ -665,6 +670,7 @@ export default {
                 me.code = '';
                 me.discount = 0;
                 me.detailArray = [];
+                window.open('http://system-2.0.test/sale/pdf/' + response.data.id, '_blank');
             }).catch(function (error) {
                 console.log(error);
             });

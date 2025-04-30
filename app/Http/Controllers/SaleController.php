@@ -79,6 +79,25 @@ class SaleController extends Controller
         return ['details' => $details];
     }
 
+    public function pdf(Request $request, $id) {
+        $sale = Sale::join('people', 'sales.customer_id', '=', 'people.id')
+            ->join('users', 'sales.user_id', '=', 'users.id')
+            ->select('sales.*', 'people.*', 'users.user')
+            ->where('sales.id', '=', $id)
+            ->orderBy('sales.id', 'desc')->take(1)->get();
+        
+        $details = SaleDetail::join('items', 'sale_details.item_id', '=', 'items.id')
+            ->select('sale_details.quantity', 'sale_details.price', 'sale_details.discount', 'items.name as item')
+            ->where('sale_details.sale_id', '=', $id)
+            ->orderBy('sale_details.id', 'desc')->get();
+        
+        $saleNumber = Sale::select('receipt_number')->where('id', $id)->get();
+
+        $pdf = \PDF::loadView('pdf.sale', ['sale' => $sale, 'details' => $details]);
+
+        return $pdf->download('sale-' . $saleNumber[0]->receipt_number . '.pdf');
+    }
+
     /**
      * Show the form for creating a new resource.
      */
@@ -132,6 +151,9 @@ class SaleController extends Controller
             }
 
             DB::commit();
+            return [
+                'id' => $sale->id
+            ];
         } catch (\Throwable $th) {
             DB::rollBack();
             throw $th;            
