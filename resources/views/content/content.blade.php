@@ -29,10 +29,10 @@
             <user></user>
         </template>
         <template v-if="menu == 9">
-            <h1>Purchases report</h1>
+            <purchaseconsultation></purchaseconsultation>
         </template>
         <template v-if="menu == 10">
-            <h1>Sales report</h1>
+            <salesinquiry></salesinquiry>
         </template>
         <template v-if="menu == 11">
             <h1>Help</h1>
@@ -51,7 +51,7 @@
             <sale></sale>
         </template>
         <template v-if="menu == 10">
-            <h1>Sales report</h1>
+        <salesinquiry></salesinquiry>
         </template>
         <template v-if="menu == 11">
             <h1>Help</h1>
@@ -76,7 +76,7 @@
             <supplier></supplier>
         </template>
         <template v-if="menu == 9">
-            <h1>Purchases report</h1>
+            <purchaseconsultation></purchaseconsultation>
         </template>
         <template v-if="menu == 11">
             <h1>Help</h1>

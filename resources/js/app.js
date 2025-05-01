@@ -34,6 +34,8 @@ import vSelect from "vue-select";
 import 'vue-select/dist/vue-select.css';
 import Sale from './components/Sale.vue';
 import Dashboard from './components/Dashboard.vue';
+import PurchaseConsultation from './components/PurchaseConsultation.vue';
+import SalesInquiry from './components/SalesInquiry.vue';
 
 const app = createApp({
     data() {
@@ -53,4 +55,6 @@ app.component('purchase', Purchase);
 app.component("v-select", vSelect);
 app.component('sale', Sale);
 app.component('dashboard', Dashboard);
+app.component('purchaseconsultation', PurchaseConsultation);
+app.component('salesinquiry', SalesInquiry);
 app.mount('#app');
