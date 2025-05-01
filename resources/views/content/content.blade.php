@@ -2,7 +2,7 @@
 @if (Auth::check())
     @if (Auth::user()->role_id == 1)
         <template v-if="menu == 0">
-            <h1>Dashboard</h1>
+            <dashboard></dashboard>
         </template>
         <template v-if="menu == 1">
             <category></category>
@@ -41,6 +41,9 @@
             <h1>About</h1>
         </template>
     @elseif (Auth::user()->role_id == 2)
+        <template v-if="menu == 0">
+            <dashboard></dashboard>
+        </template>
         <template v-if="menu == 5">
             <customer></customer>
         </template>
@@ -57,6 +60,9 @@
             <h1>About</h1>
         </template>
     @else
+        <template v-if="menu == 0">
+            <dashboard></dashboard>
+        </template>
         <template v-if="menu == 1">
             <category></category>
         </template>
