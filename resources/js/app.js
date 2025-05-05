@@ -61,6 +61,13 @@ const app = createApp({
             .finally(function () {
                 // always executed
             });
+
+            let userId = $('meta[name="userId"]').attr('content');
+
+            Echo.private('App.Models.User.' + userId).notification((notification) => {
+                // console.log(notification);
+                me.notifications.unbshift(notification);
+            })
     }
 });
 

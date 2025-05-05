@@ -27,12 +27,20 @@ class NotifyAdmin extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database', 'broadcast'];
     }
 
     public function toDataBase($notifiable) {
         return [
             'data' => $this->GlobalData,
+        ];
+    }
+
+    public function toBroadcast($notifiable) {
+        return [
+            'data' => [
+                'data' => $this->GlobalData
+            ]
         ];
     }
 
