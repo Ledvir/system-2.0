@@ -36,12 +36,31 @@ import Sale from './components/Sale.vue';
 import Dashboard from './components/Dashboard.vue';
 import PurchaseConsultation from './components/PurchaseConsultation.vue';
 import SalesInquiry from './components/SalesInquiry.vue';
+import Notification from './components/Notification.vue';
 
 const app = createApp({
     data() {
         return {
-            menu: 0
+            menu: 0,
+            notifications: []
         }
+    },
+    created() {
+        let me = this;
+
+        axios.post('/notification/get')
+            .then(function (response) {
+                // handle success
+                // console.log(response.data);
+                me.notifications = response.data;
+            })
+            .catch(function (error) {
+                // handle error
+                console.log(error);
+            })
+            .finally(function () {
+                // always executed
+            });
     }
 });
 
@@ -57,4 +76,5 @@ app.component('sale', Sale);
 app.component('dashboard', Dashboard);
 app.component('purchaseconsultation', PurchaseConsultation);
 app.component('salesinquiry', SalesInquiry);
+app.component('notification', Notification);
 app.mount('#app');

@@ -12,11 +12,8 @@
             <li class="nav-item"><a class="nav-link" href="#">Users</a></li>
             <li class="nav-item"><a class="nav-link" href="#">Settings</a></li>
         </ul>
-        <ul class="header-nav ms-auto">
-            <li class="nav-item"><a class="nav-link" href="#">
-                    <svg class="icon icon-lg">
-                        <use xlink:href="node_modules/@coreui/icons/sprites/free.svg#cil-bell"></use>
-                    </svg></a></li>
+        <ul class="header-nav ms-auto">            
+            <notification :notifications="notifications"></notification>
             <li class="nav-item"><a class="nav-link" href="#">
                     <svg class="icon icon-lg">
                         <use xlink:href="node_modules/@coreui/icons/sprites/free.svg#cil-list-rich"></use>

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Purchase;
 use App\Models\PurchaseDetail;
+use App\Models\User;
+use App\Notifications\NotifyAdmin;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -128,6 +130,27 @@ class PurchaseController extends Controller
                 $detail->price = $value['price'];
 
                 $detail->save();
+            }
+
+            $currentDate = date('Y-m-d');
+            $numberSales = DB::table('sales')->whereDate('created_at', $currentDate)->count();
+            $numberPurchases = DB::table('purchases')->whereDate('created_at', $currentDate)->count();
+
+            $dataArray = [
+                'sales' => [
+                    'number' => $numberSales,
+                    'msj' => 'Sales'
+                ],
+                'purchases' => [
+                    'number' => $numberPurchases,
+                    'msj' => 'Purchases'
+                ]
+            ];
+
+            $allUsers = User::all();
+
+            foreach ($allUsers as $notify) {
+                User::findOrFail($notify->id)->notify(new NotifyAdmin($dataArray));
             }
 
             DB::commit();
